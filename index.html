@@ -95,7 +95,7 @@
     .filter-inner::-webkit-scrollbar{display:none}
     .filter-mode-toggle{
       display:inline-flex;background:#09090b;border:1px solid var(--border);
-      border-radius:10px;padding:3px;shrink:0;flex-shrink:0;
+      border-radius:10px;padding:3px;flex-shrink:0;
     }
     .mode-pill{
       background:transparent;border:1px solid transparent;color:var(--muted);
@@ -120,24 +120,38 @@
       box-shadow:0 0 16px rgba(212,175,55,.12);
     }
 
-    .section-header{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      margin-bottom:12px;
+    /* Quick-pick Recommendation Grid when idle */
+    .rec-panel{
+      background:linear-gradient(180deg, var(--surface-top) 0%, var(--panel-2) 100%);
+      border:1px solid var(--border);border-radius:var(--radius);
+      padding:18px;margin-bottom:12px;
     }
-    .section-heading{
-      font-size:14px;font-weight:700;color:#f5f4f0;margin:0;
+    .rec-panel-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;
+    }
+    .rec-panel-title{
+      font-size:15px;font-weight:700;color:#f5f4f0;margin:0;
       display:flex;align-items:center;gap:8px;
     }
     .gold-tag{
       background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.35);
       color:var(--brand-2);font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;
     }
-    .shuffle-btn{
-      background:#121216;border:1px solid var(--border);color:var(--brand-2);
-      padding:5px 11px;border-radius:10px;font-size:12px;font-weight:600;
-      cursor:pointer;transition:all .16s ease;white-space:nowrap;
+    .rec-cards{
+      display:grid;gap:12px;grid-template-columns:repeat(3,minmax(140px,1fr));
     }
-    .shuffle-btn:hover{border-color:rgba(212,175,55,.5);background:#18181e}
+    @media (max-width:720px){.rec-cards{grid-template-columns:repeat(2,minmax(130px,1fr))}}
+    .rec-card{
+      text-align:left;background:#121216;border:1px solid var(--border);
+      border-radius:14px;padding:14px;cursor:pointer;
+      transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .rec-card:hover{
+      transform:translateY(-2px);border-color:rgba(212,175,55,.5);
+      box-shadow:0 10px 24px rgba(0,0,0,.45);
+    }
+    .rec-card-title{font-size:14px;font-weight:700;color:#f5f4f0;margin-bottom:4px}
+    .rec-card-sub{font-size:12px;color:var(--muted)}
 
     .btn{
       border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:9px 16px;
@@ -329,12 +343,12 @@
       </form>
     </div>
 
-    <!-- Genre & Season Recommendation Bar -->
+    <!-- Genre & Season Filter Bar -->
     <div class="filter-strip">
       <div class="filter-inner container">
-        <div class="filter-mode-toggle" role="tablist" aria-label="Recommendation filter type">
-          <button type="button" class="mode-pill active" id="mode-season" data-mode="season">By Season</button>
-          <button type="button" class="mode-pill" id="mode-genre" data-mode="genre">By Genre</button>
+        <div class="filter-mode-toggle" role="tablist" aria-label="Filter recommendations by">
+          <button type="button" class="mode-pill active" id="mode-season">By Season</button>
+          <button type="button" class="mode-pill" id="mode-genre">By Genre</button>
         </div>
         <div class="filter-divider"></div>
         <div class="chip-row" id="rec-chips"></div>
@@ -345,18 +359,20 @@
   <main class="container">
     <div class="content">
       <section>
-        <div class="section-header">
-          <h2 class="section-heading">
-            <span id="results-heading">Recommended Tracks</span>
-            <span id="results-badge" class="gold-tag">Winter Vibes</span>
-          </h2>
-          <button type="button" id="refresh-recs-btn" class="shuffle-btn">↻ Refresh Picks</button>
+        <!-- Idle Recommendation Cards (No auto-API call until tapped) -->
+        <div id="state-empty" class="rec-panel">
+          <div class="rec-panel-head">
+            <h2 class="rec-panel-title">
+              <span>Recommended Picks</span>
+              <span id="rec-mode-badge" class="gold-tag">By Season</span>
+            </h2>
+          </div>
+          <div class="rec-cards" id="rec-card-grid"></div>
         </div>
 
-        <div id="state-empty" class="state">Loading recommendations…</div>
-        <div id="state-loading" class="state active">Loading recommendations…</div>
-        <div id="state-error" class="state">Something went wrong. Try again.</div>
-        <ul id="results" class="grid" aria-label="Search and recommendation results"></ul>
+        <div id="state-loading" class="state">Searching… please wait.</div>
+        <div id="state-error" class="state">Spotify is temporarily unavailable. Try again.</div>
+        <ul id="results" class="grid" aria-label="Search results"></ul>
       </section>
 
       <aside class="panel">
@@ -404,8 +420,8 @@
           <p>This is the console to request your favorite songs!</p>
           <p><strong>How it works:</strong></p>
           <ol style="padding-left: 20px;">
-            <li>Browse recommended picks by season or genre, or search above.</li>
-            <li>Click on "Add to queue" to add a song to the playlist.</li>
+            <li>Pick a Season or Genre below the search bar, or type a song name.</li>
+            <li>Click on "Add to queue" to add it to the playlist.</li>
             <li>Your track will be queued up and played soon!</li>
           </ol>
           <div class="button-group">
@@ -448,7 +464,7 @@
         const txt=document.getElementById('toast-text');
         if(!t||!txt) return;
         const m=(msg==null?'':String(msg));
-        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue/i.test(m);
+        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue|unavailable|non è momentaneamente disponibile/i.test(m);
         const icon=t.querySelector('.icon');
         if(icon) icon.textContent = isErr ? '⚠' : '✓';
         t.classList.toggle('error', isErr);
@@ -494,12 +510,11 @@
       const embedFrame = document.getElementById('embed-frame');
       const embedClose = document.getElementById('embed-close');
 
-      const resultsHeading = document.getElementById('results-heading');
-      const resultsBadge = document.getElementById('results-badge');
-      const refreshRecsBtn = document.getElementById('refresh-recs-btn');
       const modeSeasonBtn = document.getElementById('mode-season');
       const modeGenreBtn = document.getElementById('mode-genre');
       const recChipsContainer = document.getElementById('rec-chips');
+      const recCardGrid = document.getElementById('rec-card-grid');
+      const recModeBadge = document.getElementById('rec-mode-badge');
 
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const safeImage = (value) => /^https:\/\//i.test(String(value || '')) ? escapeHtml(value) : '';
@@ -507,108 +522,91 @@
       window.nowPlayingUri = null;
       window.queueUris = [];
 
-      // Season & Genre Recommendation Presets
-      function getDefaultSeasonKey() {
-        const m = new Date().getMonth();
-        if (m === 11 || m === 0 || m === 1) return 'winter';
-        if (m >= 2 && m <= 4) return 'spring';
-        if (m >= 5 && m <= 7) return 'summer';
-        return 'autumn';
-      }
-
       const REC_OPTIONS = {
         season: [
-          { key: 'winter', label: '❄️ Winter', queries: ['winter cozy hits', 'winter chill pop', 'holiday acoustic'] },
-          { key: 'spring', label: '🌸 Spring', queries: ['spring indie pop', 'sunny morning hits', 'feel good acoustic'] },
-          { key: 'summer', label: '☀️ Summer', queries: ['summer hits', 'summer party pop', 'beach vibes'] },
-          { key: 'autumn', label: '🍂 Autumn', queries: ['autumn indie', 'cozy fall acoustic', 'late night R&B'] }
+          { key: 'winter', label: '❄️ Winter', desc: 'Cozy acoustics & winter hits', query: 'winter hits' },
+          { key: 'spring', label: '🌸 Spring', desc: 'Fresh indie & sunny morning pop', query: 'spring pop' },
+          { key: 'summer', label: '☀️ Summer', desc: 'Upbeat beach & party anthems', query: 'summer hits' },
+          { key: 'autumn', label: '🍂 Autumn', desc: 'Warm indie & late-night vibes', query: 'autumn indie' }
         ],
         genre: [
-          { key: 'pop', label: 'Pop', queries: ['top pop hits', 'pop anthems', 'modern pop'] },
-          { key: 'hiphop', label: 'Hip-Hop', queries: ['hip hop hits', 'rap essentials', 'melodic rap'] },
-          { key: 'rnb', label: 'R&B', queries: ['smooth R&B', 'modern R&B soul', 'late night R&B'] },
-          { key: 'rock', label: 'Rock', queries: ['classic rock hits', 'alt rock', 'indie rock'] },
-          { key: 'dance', label: 'Dance / Electronic', queries: ['dance hits', 'house party', 'electronic pop'] },
-          { key: 'chill', label: 'Chill / Lo-Fi', queries: ['chill vibes', 'lofi beats', 'acoustic chill'] }
+          { key: 'pop', label: 'Pop', desc: 'Top chart hits & sing-alongs', query: 'pop hits' },
+          { key: 'hiphop', label: 'Hip-Hop', desc: 'Rap essentials & modern beats', query: 'hip hop' },
+          { key: 'rnb', label: 'R&B', desc: 'Smooth vocals & soul grooves', query: 'rnb hits' },
+          { key: 'rock', label: 'Rock', desc: 'Classic & alternative rock', query: 'rock hits' },
+          { key: 'dance', label: 'Dance', desc: 'House, electronic & club energy', query: 'dance hits' },
+          { key: 'chill', label: 'Chill', desc: 'Laid-back acoustic & lo-fi', query: 'chill vibes' }
         ]
       };
 
       let recMode = 'season';
-      let selectedKey = getDefaultSeasonKey();
-      let isManualSearch = false;
+      let activeChipKey = '';
 
-      function renderFilterChips() {
+      function runRecommendationSearch(item) {
+        activeChipKey = item.key;
+        renderFiltersAndCards();
+        q.value = item.query;
+        triggerSearch();
+      }
+
+      function renderFiltersAndCards() {
         modeSeasonBtn.classList.toggle('active', recMode === 'season');
         modeGenreBtn.classList.toggle('active', recMode === 'genre');
+        recModeBadge.textContent = recMode === 'season' ? 'By Season' : 'By Genre';
 
         const list = REC_OPTIONS[recMode];
         recChipsContainer.innerHTML = list.map(item => `
-          <button type="button" class="chip ${item.key === selectedKey ? 'active' : ''}" data-key="${item.key}">
+          <button type="button" class="chip ${item.key === activeChipKey ? 'active' : ''}" data-key="${item.key}">
             ${escapeHtml(item.label)}
+          </button>
+        `).join('');
+
+        recCardGrid.innerHTML = list.map(item => `
+          <button type="button" class="rec-card" data-key="${item.key}">
+            <div class="rec-card-title">${escapeHtml(item.label)}</div>
+            <div class="rec-card-sub">${escapeHtml(item.desc)}</div>
           </button>
         `).join('');
 
         recChipsContainer.querySelectorAll('.chip').forEach(btn => {
           btn.addEventListener('click', () => {
-            selectedKey = btn.dataset.key;
-            q.value = '';
-            isManualSearch = false;
-            renderFilterChips();
-            loadRecommendations();
+            const found = list.find(i => i.key === btn.dataset.key);
+            if (found) runRecommendationSearch(found);
+          });
+        });
+
+        recCardGrid.querySelectorAll('.rec-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const found = list.find(i => i.key === card.dataset.key);
+            if (found) runRecommendationSearch(found);
           });
         });
       }
 
       modeSeasonBtn.addEventListener('click', () => {
-        if (recMode === 'season') return;
         recMode = 'season';
-        selectedKey = getDefaultSeasonKey();
-        q.value = '';
-        isManualSearch = false;
-        renderFilterChips();
-        loadRecommendations();
+        activeChipKey = '';
+        renderFiltersAndCards();
       });
 
       modeGenreBtn.addEventListener('click', () => {
-        if (recMode === 'genre') return;
         recMode = 'genre';
-        selectedKey = REC_OPTIONS.genre[0].key;
-        q.value = '';
-        isManualSearch = false;
-        renderFilterChips();
-        loadRecommendations();
-      });
-
-      function loadRecommendations() {
-        stopPreview();
-        closeEmbed();
-        const list = REC_OPTIONS[recMode];
-        const chosen = list.find(i => i.key === selectedKey) || list[0];
-        const randomQuery = chosen.queries[Math.floor(Math.random() * chosen.queries.length)];
-
-        isManualSearch = false;
-        resultsHeading.textContent = 'Recommended Tracks';
-        resultsBadge.textContent = chosen.label;
-        refreshRecsBtn.style.display = 'inline-block';
-
-        setState('loading');
-        document.dispatchEvent(new CustomEvent('ui:search', { detail: { query: randomQuery, limit: 12 } }));
-      }
-
-      refreshRecsBtn.addEventListener('click', () => {
-        loadRecommendations();
+        activeChipKey = '';
+        renderFiltersAndCards();
       });
 
       document.getElementById('home-link').addEventListener('click',(e)=>{
         e.preventDefault();
-        q.value='';
-        loadRecommendations();
-        window.scrollTo({top:0,behavior:'smooth'});
+        stopPreview();
+        closeEmbed();
+        activeChipKey = '';
+        renderFiltersAndCards();
+        q.value=''; results.innerHTML=''; setState('empty'); window.scrollTo({top:0,behavior:'smooth'});
       });
       
       function setState(name){
-        [empty,loading,error].forEach(el=>el.classList.remove('active'));
-        if(name==='empty') empty.classList.add('active');
+        empty.style.display = (name === 'empty') ? 'block' : 'none';
+        [loading,error].forEach(el=>el.classList.remove('active'));
         if(name==='loading') loading.classList.add('active');
         if(name==='error') error.classList.add('active');
       }
@@ -686,19 +684,22 @@
 
       window.UIBridge={
         showLoading:()=>setState('loading'),
-        showEmpty:()=>loadRecommendations(),
-        showError:(msg)=>{error.textContent=msg||'Something went wrong.';setState('error');},
+        showEmpty:()=>setState('empty'),
+        showError:(msg)=>{
+          const clean = /momentaneamente disponibile/i.test(msg || '') ? 'Spotify is temporarily unavailable.' : msg;
+          error.textContent = clean || 'Something went wrong.';
+          setState('error');
+        },
         showToast:(msg)=>showPopup(msg),
         renderItems:(items, query)=>{
           results.innerHTML=''; setState('');
           if(!items || !items.length){
-            const errorDiv = document.getElementById('state-error');
-            errorDiv.textContent = `No results for "${query || 'your search'}". Try another term.`;
+            error.textContent = `No results for "${query || 'your search'}". Try another term.`;
             setState('error'); return;
           }
           
           const frag=document.createDocumentFragment();
-          items.slice(0,12).forEach((it)=>{
+          items.slice(0,10).forEach((it)=>{
             const li=document.createElement('li');li.className='card';
             li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false">Preview</button><button class="btn small" data-act="queue">Add to queue</button></div>`;
             li.querySelector('[data-act="preview"]').addEventListener('click', ()=> togglePreview(li.querySelector('[data-act="preview"]'), it.preview, it.uri));
@@ -732,11 +733,9 @@
               showPopup('Added: '+(it.title||''));
               fireConfetti();
               window.dispatchEvent(new CustomEvent('queue:changed'));
-
-              if (isManualSearch) {
-                q.value = '';
-                loadRecommendations();
-              }
+              activeChipKey = '';
+              renderFiltersAndCards();
+              results.innerHTML=''; q.value=''; setState('empty'); window.scrollTo({top:0,behavior:'smooth'});
             });
             frag.appendChild(li);
           });
@@ -748,39 +747,14 @@
 
       function triggerSearch(){
         stopPreview(); closeEmbed();
-        const term=q.value.trim();
-        if(!term){
-          loadRecommendations();
-          return;
-        }
-        isManualSearch = true;
-        resultsHeading.textContent = 'Search Results';
-        resultsBadge.textContent = `"${term}"`;
-        refreshRecsBtn.style.display = 'none';
-        setState('loading');
-        document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:12}}));
+        const term=q.value.trim(); if(!term){showPopup('Please enter a valid search term.'); return;}
+        setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:10}}));
       }
-      searchForm.addEventListener('submit',(e)=>{e.preventDefault();triggerSearch();});
-      q.addEventListener('input', () => {
-        if (!q.value.trim() && isManualSearch) {
-          loadRecommendations();
-        }
-      });
-      window.addEventListener('keydown',(e)=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}if(e.key==='Enter'&&document.activeElement===q){triggerSearch();}});
+      searchForm.addEventListener('submit',(e)=>{e.preventDefault();activeChipKey='';renderFiltersAndCards();triggerSearch();});
+      window.addEventListener('keydown',(e)=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}if(e.key==='Enter'&&document.activeElement===q){activeChipKey='';renderFiltersAndCards();triggerSearch();}});
 
+      renderFiltersAndCards();
       renderQueue();
-      renderFilterChips();
-
-      // Wait briefly for external script.js listener to attach, then load initial recommendations
-      function initRecommendations(attempts = 0) {
-        if (ext.dataset.loaded === 'true' || attempts > 15) {
-          loadRecommendations();
-        } else {
-          setTimeout(() => initRecommendations(attempts + 1), 100);
-        }
-      }
-      ext.addEventListener('load', () => { ext.dataset.loaded = 'true'; });
-      initRecommendations();
     })();
   </script>
   
