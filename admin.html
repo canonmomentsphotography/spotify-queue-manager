@@ -1,38 +1,249 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0f0c"><title>SQM · Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>SQM · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-:root{color-scheme:dark;--bg:#0b0f0c;--panel:#171c19;--muted:#9aa69e;--green:#1ed760;--line:#2f3b33;--red:#ff7777;--gold:#e5c982}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% -10%,#18542e 0,transparent 38%),linear-gradient(145deg,#0a0e0b,#111812 60%,#0a0e0b);color:#fff;font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}.brand{color:var(--green);font-size:24px;font-weight:850;letter-spacing:-.03em}.live{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.1em}.top .live{padding:6px 10px;border:1px solid #235b36;border-radius:999px;background:#12351f}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(145deg,#1b241eeb,#121713f2);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 30px #0003}.wide{grid-column:1/-1}.metric{font-size:30px;font-weight:850;letter-spacing:-.05em;margin-top:4px}.muted{color:var(--muted)}button{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:#07140b;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}button:hover{transform:translateY(-1px);filter:brightness(1.08)}button.secondary{background:#29322c;color:#fff;border:1px solid #455148}button.danger{background:#8f3030;color:#fff}.actions{display:flex;flex-wrap:wrap;gap:8px}.login{max-width:390px;margin:12vh auto}.login input{width:100%;padding:13px;border:1px solid #445047;background:#0d120f;color:#fff;border-radius:11px;margin:12px 0}.error{color:var(--red);min-height:22px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.queue{display:grid;gap:9px;margin-top:14px;max-height:460px;overflow:auto;padding-right:3px}.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:#101510;border:1px solid #263129}.item img{width:48px;height:48px;border-radius:8px;object-fit:cover}.item strong,.item span{display:block}.item span{color:var(--muted);font-size:13px}.item a{color:#fff;text-decoration:none}.item a:hover{text-decoration:underline}.notice{margin-top:12px;padding:10px 12px;background:#2b2413;border:1px solid #665124;border-radius:10px;color:var(--gold);font-size:13px}@media(max-width:700px){.wrap{padding:18px 12px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top .live{display:none}}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    color-scheme:dark;
+    --bg:#09090b;
+    --panel:#121216;
+    --panel-2:#0e0e12;
+    --surface-top:#141318;
+    --muted:#9a968c;
+    --brand:#d4af37;
+    --brand-2:#f3d06b;
+    --spotify:#1db954;
+    --spotify-2:#1ed760;
+    --border:#26231c;
+    --red:#f87171;
+  }
+  ::selection{background:rgba(212,175,55,.3);color:#f3d06b}
+  body{
+    margin:0;min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.08), transparent 42%),
+      radial-gradient(circle at 85% 10%, rgba(29, 185, 84, 0.06), transparent 38%);
+    background-repeat:no-repeat;background-attachment:fixed;background-size:cover;
+    color:#f5f4f0;
+    font:15px/1.5 'Inter',-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:auto;padding:28px 20px}
+  .top{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--border);
+  }
+  .brand{
+    color:#f5f4f0;font-size:22px;font-weight:800;letter-spacing:-.02em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand::before{
+    content:"♫";display:grid;place-items:center;width:36px;height:36px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(212,175,55,.25), rgba(29,185,84,.20));
+    border:1px solid rgba(212,175,55,.45);color:var(--brand-2);font-size:17px;
+    box-shadow:0 8px 20px rgba(212,175,55,.10);
+  }
+  .live{
+    color:var(--brand-2);font-size:11px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .top .live{
+    padding:6px 12px;border:1px solid rgba(212,175,55,.35);border-radius:999px;
+    background:rgba(212,175,55,.14);box-shadow:0 0 18px rgba(212,175,55,.10);
+  }
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{
+    background:linear-gradient(180deg, var(--surface-top) 0%, var(--panel-2) 100%);
+    border:1px solid var(--border);border-radius:20px;padding:22px;
+    box-shadow:0 16px 36px rgba(0,0,0,.55);
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{
+    border-color:rgba(212,175,55,.42);
+    box-shadow:0 16px 36px rgba(0,0,0,.55), 0 0 24px rgba(212,175,55,.06);
+  }
+  .wide{grid-column:1/-1}
+  .metric{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:6px;color:#f5f4f0}
+  .muted{color:var(--muted);font-size:13px}
+  h1,h2{margin:0;font-weight:800;letter-spacing:-.02em;color:#f5f4f0}
+  h1{font-size:22px;margin-bottom:6px}
+  h2{font-size:16px}
+
+  button{
+    border:1px solid rgba(29,185,84,.45);border-radius:12px;padding:10px 16px;
+    background:var(--spotify);color:#07130b;font:inherit;font-weight:700;font-size:13px;
+    cursor:pointer;transition:transform .18s ease, filter .18s ease, background .18s ease, border-color .18s ease;
+  }
+  button:hover{transform:translateY(-1px);background:var(--spotify-2)}
+  button.secondary{
+    background:#1a1a21;color:#f5f4f0;border:1px solid #2d2a23;font-weight:600;
+  }
+  button.secondary:hover{
+    background:#25252e;border-color:rgba(212,175,55,.45);color:var(--brand-2);
+  }
+  button.danger{
+    background:rgba(153,27,27,.35);color:#fecaca;border:1px solid rgba(239,68,68,.45);font-weight:700;
+  }
+  button.danger:hover{
+    background:rgba(185,28,28,.5);border-color:rgba(248,113,113,.7);color:#fff;
+  }
+  #login button[type="submit"]{
+    width:100%;
+    background:linear-gradient(135deg, rgba(212,175,55,.24), rgba(212,175,55,.09));
+    border:1px solid rgba(212,175,55,.5);color:var(--brand-2);
+    box-shadow:0 0 22px rgba(212,175,55,.14);
+  }
+  #login button[type="submit"]:hover{filter:brightness(1.12);background:linear-gradient(135deg, rgba(212,175,55,.24), rgba(212,175,55,.09))}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .login{max-width:410px;margin:12vh auto;padding:28px;border-radius:24px;border-color:rgba(212,175,55,.35)}
+  .login input{
+    width:100%;padding:12px 14px;border:1px solid var(--border);
+    background:#09090b;color:#f5f4f0;border-radius:12px;margin:14px 0;font:inherit;font-size:14px;
+    outline:none;transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .login input::placeholder{color:#736f66}
+  .login input:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 18px rgba(212,175,55,.10)}
+  .error{color:var(--red);min-height:20px;font-size:13px;margin:10px 0 0}
+
+  .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #now{margin-top:12px;padding:12px 14px;background:#09090b;border:1px solid #211f19;border-radius:14px}
+  #now strong{display:block;color:#f5f4f0;font-size:15px}
+
+  .queue{display:grid;gap:10px;margin-top:14px;max-height:460px;overflow:auto;padding-right:4px}
+  .item{
+    display:flex;gap:12px;align-items:center;padding:10px 12px;
+    border-radius:14px;background:#121216;border:1px solid var(--border);
+    transition:border-color .18s ease, transform .18s ease;
+  }
+  .item:hover{border-color:rgba(212,175,55,.45);transform:translateY(-1px)}
+  .item img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border)}
+  .item strong,.item span{display:block}
+  .item strong{color:#f5f4f0;font-size:14px}
+  .item span{color:var(--muted);font-size:12px;margin-top:2px}
+  .item a{color:#f5f4f0;text-decoration:none}
+  .item a:hover{color:var(--brand-2);text-decoration:underline}
+
+  .notice{
+    margin-top:14px;padding:12px 14px;
+    background:linear-gradient(135deg, rgba(212,175,55,.15), rgba(212,175,55,.05));
+    border:1px solid rgba(212,175,55,.38);border-radius:14px;
+    color:var(--brand-2);font-size:13px;line-height:1.5;
+  }
+
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:#09090b}
+  ::-webkit-scrollbar-thumb{background:#2b271f;border-radius:9999px}
+  ::-webkit-scrollbar-thumb:hover{background:#423c2f}
+
+  @media(max-width:700px){
+    .wrap{padding:18px 12px}
+    .grid{grid-template-columns:1fr}
+    .wide{grid-column:auto}
+    .top .live{display:none}
+  }
 </style>
 </head>
-<body><main class="wrap">
-<section id="login" class="card login"><h1>Pannello organizzatore</h1><p class="muted">Controlla la serata senza modificare l’esperienza degli ospiti.</p><form id="login-form"><input id="password" type="password" autocomplete="current-password" placeholder="Password admin" required><button type="submit">Accedi</button></form><p id="login-error" class="error" role="alert"></p></section>
-<section id="dashboard" hidden>
-<header class="top"><div><div class="brand">Spotify Queue Manager</div><div class="muted">Pannello organizzatore · aggiornamento automatico</div></div><span class="live">● LIVE CONTROL</span><button class="secondary" id="logout">Esci</button></header>
-<div class="grid">
-<div class="card"><div class="muted">Stato playback</div><div class="metric" id="playing">—</div></div><div class="card"><div class="muted">Brani in coda</div><div class="metric" id="queue-count">—</div></div><div class="card"><div class="muted">Ultimo aggiornamento</div><div class="metric" id="updated">—</div></div>
-<div class="card wide"><div class="section-title"><h2>Controlli riproduzione</h2><span class="live">● LIVE</span></div><div class="actions"><button data-action="play">▶ Riprendi</button><button data-action="pause" class="secondary">Ⅱ Pausa</button><button data-action="next" class="danger">↠ Brano successivo</button><button id="refresh" class="secondary">↻ Aggiorna</button></div><p id="action-message" class="error" role="status"></p></div>
-<div class="card wide"><div class="section-title"><h2>Ora in riproduzione</h2><span class="live">● LIVE</span></div><div id="now" class="muted">Nessun brano</div></div>
-<div class="card wide"><div class="section-title"><h2>Coda Spotify</h2><span class="muted">Aggiornata automaticamente</span></div><div class="notice">Spotify non permette di rimuovere singolarmente brani già presenti nella coda. Usa “Brano successivo” per saltare quello in riproduzione.</div><div id="queue" class="queue"></div></div>
-</div></section></main>
+<body>
+<main class="wrap">
+  <section id="login" class="card login">
+    <h1>Organizer Panel</h1>
+    <p class="muted">Control the event without interrupting the guest experience.</p>
+    <form id="login-form">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Admin password" required>
+      <button type="submit">Log in</button>
+    </form>
+    <p id="login-error" class="error" role="alert"></p>
+  </section>
+
+  <section id="dashboard" hidden>
+    <header class="top">
+      <div>
+        <div class="brand">Spotify Queue Manager</div>
+        <div class="muted">Organizer panel · auto-refreshing</div>
+      </div>
+      <span class="live">● LIVE CONTROL</span>
+      <button class="secondary" id="logout">Log out</button>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="muted">Playback status</div>
+        <div class="metric" id="playing">—</div>
+      </div>
+      <div class="card">
+        <div class="muted">Tracks in queue</div>
+        <div class="metric" id="queue-count">—</div>
+      </div>
+      <div class="card">
+        <div class="muted">Last updated</div>
+        <div class="metric" id="updated">—</div>
+      </div>
+
+      <div class="card wide">
+        <div class="section-title">
+          <h2>Playback controls</h2>
+          <span class="live">● LIVE</span>
+        </div>
+        <div class="actions">
+          <button data-action="play">▶ Resume</button>
+          <button data-action="pause" class="secondary">Ⅱ Pause</button>
+          <button data-action="next" class="danger">↠ Next track</button>
+          <button id="refresh" class="secondary">↻ Refresh</button>
+        </div>
+        <p id="action-message" class="error" role="status"></p>
+      </div>
+
+      <div class="card wide">
+        <div class="section-title">
+          <h2>Now playing</h2>
+          <span class="live">● LIVE</span>
+        </div>
+        <div id="now" class="muted">No track playing</div>
+      </div>
+
+      <div class="card wide">
+        <div class="section-title">
+          <h2>Spotify Queue</h2>
+          <span class="muted">Auto-updated</span>
+        </div>
+        <div class="notice">Spotify does not allow removing individual tracks already in the queue. Use “Next track” to skip the currently playing song.</div>
+        <div id="queue" class="queue"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
 <script>
 const $=selector=>document.querySelector(selector);
 const login=$('#login');
 const dashboard=$('#dashboard');
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-async function api(path,options={}){const response=await fetch('/api/admin/'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Operazione non riuscita');return data}
+async function api(path,options={}){
+  const response=await fetch('/api/admin/'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||'Operation failed');
+  return data;
+}
 async function load(){
   try{
     const data=await api('status');
     login.hidden=true;dashboard.hidden=false;
-    $('#playing').textContent=data.isPlaying?'In riproduzione':'In pausa';
+    $('#playing').textContent=data.isPlaying?'Playing':'Paused';
     $('#queue-count').textContent=data.queue.length;
     $('#updated').textContent=new Date().toLocaleTimeString();
-    $('#now').innerHTML=data.nowPlaying?`<strong>${esc(data.nowPlaying.track)}</strong><span class="muted">${esc(data.nowPlaying.artists)}</span>`:'Nessun brano in riproduzione';
+    $('#now').innerHTML=data.nowPlaying?`<strong>${esc(data.nowPlaying.track)}</strong><span class="muted">${esc(data.nowPlaying.artists)}</span>`:'No track currently playing';
     const queue=$('#queue');
     queue.innerHTML='';
-    if(!data.queue.length){queue.innerHTML='<span class="muted">La coda è vuota.</span>';return}
+    if(!data.queue.length){queue.innerHTML='<span class="muted">The queue is empty.</span>';return}
     data.queue.forEach(track=>{
       const item=document.createElement('div');item.className='item';
       const id=(track.uri||'').split(':').pop();
@@ -41,10 +252,39 @@ async function load(){
       queue.appendChild(item);
     });
   }catch(error){
-    if(error.message.includes('Accesso')){login.hidden=false;dashboard.hidden=true}else $('#action-message').textContent=error.message;
+    if(error.message.includes('Accesso') || error.message.toLowerCase().includes('unauthorized') || error.message.toLowerCase().includes('access')){
+      login.hidden=false;dashboard.hidden=true;
+    }else{
+      $('#action-message').textContent=error.message;
+    }
   }
 }
-$('#login-form').addEventListener('submit',async event=>{event.preventDefault();$('#login-error').textContent='';try{await api('login',{method:'POST',body:JSON.stringify({password:$('#password').value})});$('#password').value='';await load()}catch(error){$('#login-error').textContent=error.message}});
-document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',async()=>{try{await api('action',{method:'POST',body:JSON.stringify({action:button.dataset.action})});$('#action-message').textContent='Operazione eseguita.';await load()}catch(error){$('#action-message').textContent=error.message}}));
-$('#refresh').addEventListener('click',load);$('#logout').addEventListener('click',async()=>{await api('logout',{method:'POST'});login.hidden=false;dashboard.hidden=true});load();setInterval(load,15000);
-</script></body></html>
+$('#login-form').addEventListener('submit',async event=>{
+  event.preventDefault();$('#login-error').textContent='';
+  try{
+    await api('login',{method:'POST',body:JSON.stringify({password:$('#password').value})});
+    $('#password').value='';
+    await load();
+  }catch(error){
+    $('#login-error').textContent=error.message;
+  }
+});
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',async()=>{
+  try{
+    await api('action',{method:'POST',body:JSON.stringify({action:button.dataset.action})});
+    $('#action-message').textContent='Action completed.';
+    await load();
+  }catch(error){
+    $('#action-message').textContent=error.message;
+  }
+}));
+$('#refresh').addEventListener('click',load);
+$('#logout').addEventListener('click',async()=>{
+  await api('logout',{method:'POST'});
+  login.hidden=false;dashboard.hidden=true;
+});
+load();
+setInterval(load,15000);
+</script>
+</body>
+</html>
