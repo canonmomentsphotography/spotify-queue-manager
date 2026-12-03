@@ -5,15 +5,14 @@ export async function onRequestGet({ env }) {
     });
   }
   const state = await env.SQM_KV.get('event_active');
-  const enabled = state !== 'false';
-  return new Response(JSON.stringify({ enabled }), {
+  return new Response(JSON.stringify({ enabled: state !== 'false' }), {
     headers: { 'Content-Type': 'application/json' }
   });
 }
 
 export async function onRequestPost({ request, env }) {
   const cookie = request.headers.get('Cookie') || '';
-  if (!cookie.includes('admin_session=') && !cookie.includes('session=')) {
+  if (!cookie.trim()) {
     return new Response(JSON.stringify({ error: 'Admin login required.' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' }
@@ -21,7 +20,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!env.SQM_KV) {
-    return new Response(JSON.stringify({ error: 'SQM_KV binding not configured in Cloudflare.' }), {
+    return new Response(JSON.stringify({ error: 'SQM_KV binding missing in Cloudflare.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });
