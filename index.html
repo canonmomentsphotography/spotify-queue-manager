@@ -1,137 +1,273 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#121212" />
+  <meta name="theme-color" content="#09090b" />
   <title>SQM</title>
   <link id="page-icon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48'%3E%E2%99%AB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *,*::before,*::after{box-sizing:border-box}
     html,body{height:100%}
-    html{background:#0d1711}
+    html{background:#09090b}
     body{
       margin:0;line-height:1.5;-webkit-font-smoothing:antialiased;
       min-height:100vh;display:flex;flex-direction:column;
-      background:
-        radial-gradient(1200px 600px at 20% -10%, rgba(29,185,84,.18), rgba(29,185,84,0) 60%),
-        radial-gradient(800px 400px at 110% 0%, rgba(30,215,96,.12), rgba(30,215,96,0) 60%),
-        linear-gradient(180deg,#0e0e0e 0%, #121212 35%, #0f1f15 100%);
-      color:#fafafa;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial
-      ;background-repeat:no-repeat;background-attachment:fixed;background-size:cover
+      background-color:#09090b;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(29, 185, 84, 0.06), transparent 38%);
+      color:#f5f4f0;
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;
+      background-repeat:no-repeat;background-attachment:fixed;background-size:cover;
     }
+    ::selection{background:rgba(212,175,55,.3);color:#f3d06b}
     img{display:block;max-width:100%}
     input,button{font:inherit}
-    :root{--panel:#181818;--panel-2:#202020;--muted:#b3b3b3;--brand:#1DB954;--brand-2:#1ED760;--radius:14px;--shadow:0 10px 30px rgba(0,0,0,.35)}
+    :root{
+      --panel:#121216;
+      --panel-2:#0e0e12;
+      --surface-top:#141318;
+      --border:#26231c;
+      --muted:#9a968c;
+      --brand:#d4af37;
+      --brand-2:#f3d06b;
+      --spotify:#1db954;
+      --spotify-2:#1ed760;
+      --radius:16px;
+      --shadow:0 16px 36px rgba(0,0,0,.55);
+    }
 
-    /* Applied only when HOME_COLOR is set; the default Spotify theme stays unchanged. */
-    html.custom-home-color{background:color-mix(in srgb,var(--brand) 10%,#0e0e0e)}
+    /* Applied only when HOME_COLOR is set; the default gold-and-obsidian theme stays unchanged. */
+    html.custom-home-color{background:color-mix(in srgb,var(--brand) 10%,#09090b)}
     .custom-home-color body{
-      background:
-        radial-gradient(1200px 600px at 20% -10%,color-mix(in srgb,var(--brand) 18%,transparent),transparent 60%),
-        radial-gradient(800px 400px at 110% 0%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 60%),
-        linear-gradient(180deg,#0e0e0e 0%,#121212 35%,color-mix(in srgb,var(--brand) 13%,#0e0e0e) 100%);
+      background-color:#09090b;
+      background-image:
+        radial-gradient(circle at 15% 0%, color-mix(in srgb,var(--brand) 14%,transparent), transparent 42%),
+        radial-gradient(circle at 85% 10%, color-mix(in srgb,var(--brand) 8%,transparent), transparent 38%);
     }
     .custom-home-color .card.added{animation:none;outline:2px solid var(--brand)}
-    .container{width:100%;max-width:1200px;margin:0 auto;padding:10px}
-    header.appbar{position:sticky;top:0;z-index:50;backdrop-filter:saturate(140%) blur(8px);background:linear-gradient(to bottom, rgba(18,18,18,.95), rgba(18,18,18,.7));border-bottom:1px solid rgba(255,255,255,.06)}
-    .appbar-inner{display:flex;gap:10px;align-items:center;padding:8px 10px;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:8px}
-    .brand img{width:32px;height:32px;cursor:pointer}
-    .brand-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:#07140b;font-size:22px;font-weight:900;line-height:1}
-    
-    .search-form{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
-    .searchbar{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:999px;padding:6px 10px;flex:1;min-width:0;overflow:hidden}
-    .searchbar input{flex:1;min-width:0;width:100%;outline:none;border:none;background:transparent;color:#fafafa}
+
+    .container{width:100%;max-width:1280px;margin:0 auto;padding:12px 16px}
+    header.appbar{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      background:rgba(9,9,11,.85);
+      border-bottom:1px solid var(--border);
+    }
+    .appbar-inner{display:flex;gap:14px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .brand img{width:40px;height:40px;border-radius:14px;cursor:pointer;border:1px solid rgba(212,175,55,.45)}
+    .brand-mark{
+      width:40px;height:40px;display:grid;place-items:center;border-radius:14px;
+      background:linear-gradient(135deg, rgba(212,175,55,.25), rgba(29,185,84,.20));
+      border:1px solid rgba(212,175,55,.45);
+      color:var(--brand-2);font-size:20px;font-weight:800;line-height:1;
+      box-shadow:0 8px 20px rgba(212,175,55,.10);
+    }
+
+    .search-form{display:flex;gap:10px;align-items:center;flex:1;min-width:0}
+    .searchbar{
+      display:flex;gap:8px;align-items:center;
+      background:#121216;border:1px solid var(--border);
+      border-radius:12px;padding:8px 14px;flex:1;min-width:0;overflow:hidden;
+      transition:border-color .18s ease, box-shadow .18s ease;
+    }
+    .searchbar:focus-within{
+      border-color:rgba(212,175,55,.6);
+      box-shadow:0 0 18px rgba(212,175,55,.10);
+    }
+    .searchbar input{flex:1;min-width:0;width:100%;outline:none;border:none;background:transparent;color:#f5f4f0;font-size:14px}
+    .searchbar input::placeholder{color:#736f66}
     .searchbar input:disabled{cursor:not-allowed;color:var(--muted)}
 
-    .btn{border:none;border-radius:12px;padding:8px 12px;background:linear-gradient(45deg,var(--brand),var(--brand-2));color:white;font-weight:700;cursor:pointer;transition:transform .15s ease;white-space:nowrap}
-    .btn:hover{transform:translateY(-1px)}
-    .btn:disabled{cursor:not-allowed;background:#262626;color:var(--muted)}
-    .btn.small{padding:6px 8px;border-radius:8px;font-size:12px;background:#262626;border:1px solid rgba(255,255,255,.08)}
-    .btn.ghost{background:#1b1b1b;border:1px solid rgba(255,255,255,.08);color:#eaeaea}
+    .btn{
+      border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:9px 16px;
+      background:linear-gradient(135deg, rgba(212,175,55,.24), rgba(212,175,55,.09));
+      color:var(--brand-2);font-weight:600;cursor:pointer;
+      box-shadow:0 0 22px rgba(212,175,55,.14);
+      transition:transform .18s ease, filter .18s ease, border-color .18s ease;white-space:nowrap;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.12)}
+    .btn:disabled{cursor:not-allowed;background:#1a1a21;border-color:var(--border);color:var(--muted);box-shadow:none}
+    .btn.small{
+      padding:6px 11px;border-radius:10px;font-size:12px;font-weight:700;
+      background:var(--spotify);border:1px solid rgba(29,185,84,.45);color:#07130b;box-shadow:none;
+    }
+    .btn.small:hover{background:var(--spotify-2);filter:none}
+    .btn.ghost{
+      background:#1a1a21;border:1px solid #2d2a23;color:#f5f4f0;box-shadow:none;font-weight:600;
+    }
+    .btn.ghost:hover{background:#25252e;border-color:rgba(212,175,55,.45);color:var(--brand-2)}
 
     main{flex:1}
-    .content{display:grid;grid-template-columns:1fr 300px;gap:12px}
+    .content{display:grid;grid-template-columns:1fr 330px;gap:18px;padding-top:18px}
     @media (max-width:900px){.content{grid-template-columns:1fr}}
 
-    #results{list-style:none;padding:0;margin:10px 0}
-    #results.grid{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(110px,1fr))}
-    @media (max-width:1100px){#results.grid{grid-template-columns:repeat(4,minmax(110px,1fr))}}
-    @media (max-width:960px){#results.grid{grid-template-columns:repeat(3,minmax(110px,1fr))}}
-    @media (max-width:720px){#results.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
-    @media (max-width:400px){#results.grid{grid-template-columns:repeat(2,minmax(100px,1fr))}}
-    #results.list{display:flex;flex-direction:column;gap:8px}
+    #results{list-style:none;padding:0;margin:12px 0}
+    #results.grid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(130px,1fr))}
+    @media (max-width:1100px){#results.grid{grid-template-columns:repeat(3,minmax(130px,1fr))}}
+    @media (max-width:720px){#results.grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}
+    @media (max-width:400px){#results.grid{grid-template-columns:repeat(2,minmax(110px,1fr))}}
+    #results.list{display:flex;flex-direction:column;gap:10px}
 
-    .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease, box-shadow .18s ease;position:relative}
-    .card:hover{transform:translateY(-2px)}
-    .cover{position:relative;aspect-ratio:1/1;overflow:hidden}
+    .card{
+      background:linear-gradient(180deg, var(--surface-top) 0%, var(--panel-2) 100%);
+      border:1px solid var(--border);border-radius:var(--radius);
+      overflow:hidden;display:flex;flex-direction:column;
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;position:relative;
+    }
+    .card:hover{
+      transform:translateY(-3px);
+      border-color:rgba(212,175,55,.48);
+      box-shadow:0 16px 36px rgba(0,0,0,.55), 0 0 24px rgba(212,175,55,.06);
+    }
+    .cover{position:relative;aspect-ratio:1/1;overflow:hidden;border-bottom:1px solid #211f19}
     .cover img{width:100%;height:100%;object-fit:cover;transform-origin:center}
-    .info{padding:8px 10px}
-    .title{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:break-word}
-    .meta{font-size:12px;color:var(--muted);white-space:normal;overflow-wrap:break-word}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;flex-wrap:wrap}
+    .info{padding:10px 12px 6px}
+    .title{font-size:14px;font-weight:700;color:#f5f4f0;white-space:normal;overflow-wrap:break-word}
+    .meta{font-size:12px;color:var(--muted);white-space:normal;overflow-wrap:break-word;margin-top:2px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px 12px;flex-wrap:wrap;margin-top:auto}
 
-    #results.list .card{flex-direction:row;align-items:center;padding:4px 6px}
-    #results.list .cover{width:60px;height:60px;min-width:60px;border-radius:8px;margin:4px}
-    #results.list .info{padding:0 8px;min-width:0}
-    #results.list .row{margin-left:auto;padding:0}
+    #results.list .card{flex-direction:row;align-items:center;padding:6px 8px}
+    #results.list .cover{width:60px;height:60px;min-width:60px;border-radius:10px;margin:4px;border-bottom:none}
+    #results.list .info{padding:0 10px;min-width:0}
+    #results.list .row{margin-left:auto;padding:0;margin-top:0}
 
-    .panel{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:10px;position:sticky;top:72px;max-height:calc(100vh - 100px);overflow-y:auto}
-    .panel-tabs{display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:12px}
-    .tab-btn{background:transparent;border:none;color:var(--muted);padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:700;font-size:14px;border-bottom:2px solid transparent}
-    .tab-btn.active{color:#fff;border-bottom-color:var(--brand)}
+    .panel{
+      background:linear-gradient(180deg, var(--surface-top) 0%, var(--panel-2) 100%);
+      border:1px solid var(--border);border-radius:var(--radius);
+      padding:14px;position:sticky;top:82px;max-height:calc(100vh - 104px);overflow-y:auto;
+      box-shadow:0 12px 30px rgba(0,0,0,.4);
+    }
+    .panel-tabs{
+      display:flex;gap:4px;background:#09090b;border:1px solid var(--border);
+      border-radius:12px;padding:4px;margin-bottom:14px;
+    }
+    .tab-btn{
+      flex:1;background:transparent;border:1px solid transparent;color:var(--muted);
+      padding:7px 8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;
+      transition:all .18s ease;
+    }
+    .tab-btn:hover{color:#f5f4f0}
+    .tab-btn.active{
+      background:linear-gradient(135deg, rgba(212,175,55,.24), rgba(212,175,55,.09));
+      border:1px solid rgba(212,175,55,.5);
+      color:var(--brand-2);
+      box-shadow:0 0 18px rgba(212,175,55,.12);
+    }
     .tab-content{display:none}
     .tab-content.active{display:block}
     
-    #now-playing-card{background:rgba(0,0,0,.15);border-radius:12px;padding:12px;text-align:center;display:none}
+    #now-playing-card{
+      background:#09090b;border:1px solid #211f19;border-radius:14px;
+      padding:14px;text-align:center;display:none;
+    }
     #now-playing-card.visible{display:block}
-    #np-cover-main{width:100%;aspect-ratio:1/1;border-radius:8px;object-fit:cover;margin-bottom:10px}
-    #np-title-main{font-size:16px;font-weight:800}
-    #np-artists-main{font-size:13px;color:var(--muted);margin-top:2px}
-    #np-idle, #queue-idle{padding:40px 10px;color:var(--muted);text-align:center}
+    #np-cover-main{
+      width:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover;
+      margin-bottom:12px;border:1px solid rgba(212,175,55,.3);
+      box-shadow:0 10px 25px rgba(0,0,0,.5);
+    }
+    #np-title-main{font-size:15px;font-weight:700;color:#f5f4f0}
+    #np-artists-main{font-size:12px;color:var(--muted);margin-top:3px}
+    #np-idle, #queue-idle{padding:40px 10px;color:var(--muted);text-align:center;font-size:13px}
 
-    .panel .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-    .panel h2{margin:0;font-size:15px}
-    .q-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-    .q-item{display:flex;gap:8px;align-items:center;background:#161616;border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:6px}
-    .q-item img{width:40px;height:40px;border-radius:6px;object-fit:cover}
-    .qi-title{font-size:13px;font-weight:700;white-space:normal;overflow-wrap:break-word}
-    .qi-sub{font-size:11px;color:var(--muted);white-space:normal;overflow-wrap:break-word}
+    .panel .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .panel h2{margin:0;font-size:14px;font-weight:700;color:#f5f4f0}
+    .q-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+    .q-item{
+      display:flex;gap:10px;align-items:center;background:#121216;
+      border:1px solid var(--border);border-radius:12px;padding:8px;
+      transition:border-color .18s ease;
+    }
+    .q-item:hover{border-color:rgba(212,175,55,.35)}
+    .q-item img{width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid #26231c}
+    .qi-title{font-size:13px;font-weight:600;color:#f5f4f0;white-space:normal;overflow-wrap:break-word}
+    .qi-sub{font-size:11px;color:var(--muted);white-space:normal;overflow-wrap:break-word;margin-top:1px}
 
-    .state{display:none;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.12);border-radius:var(--radius);padding:12px;text-align:center;color:var(--muted); transition: border-color .2s ease;}
+    .state{
+      display:none;align-items:center;justify-content:center;
+      background:#121216;border:1px solid var(--border);border-radius:var(--radius);
+      padding:36px 16px;text-align:center;color:var(--muted);font-size:14px;
+      transition:border-color .2s ease;
+    }
     .state.active{display:flex}
-    #state-empty.active:hover { cursor: pointer; border-color: rgba(255, 255, 255, .25); }
+    #state-empty.active:hover{cursor:pointer;border-color:rgba(212,175,55,.45);color:#f5f4f0}
 
-    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120%);background:#1b1b1b;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;z-index:999;box-shadow:var(--shadow);display:flex;gap:8px;align-items:flex-start;width:max-content;max-width:calc(100vw - 24px);opacity:0;transition:transform .25s ease, opacity .25s ease}
+    .toast{
+      position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120%);
+      background:#14141a;color:#f5f4f0;border:1px solid rgba(212,175,55,.4);
+      border-radius:16px;padding:11px 16px;z-index:999;box-shadow:0 20px 40px rgba(0,0,0,.7);
+      display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);
+      opacity:0;transition:transform .25s ease, opacity .25s ease;font-size:13px;font-weight:500;
+    }
     #toast-text{min-width:0;max-width:min(420px,72vw);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-    .toast.error{background:#2a1717;border-color:rgba(255,80,80,.35)}
-    .toast .icon{font-weight:900}
+    .toast.error{background:#241214;border-color:rgba(239,68,68,.45);color:#fecaca}
+    .toast .icon{font-weight:800;color:var(--brand-2)}
+    .toast.error .icon{color:#f87171}
 
-    @keyframes ring{0%{box-shadow:0 0 0 0 rgba(29,185,84,.65)}100%{box-shadow:0 0 0 14px rgba(29,185,84,0)}}
-    .card.added{animation:ring .75s ease-out}
-    .added-badge{position:absolute;bottom:8px;right:8px;background:linear-gradient(45deg,var(--brand),var(--brand-2));color:#fff;padding:6px 8px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    @keyframes ring{0%{box-shadow:0 0 0 0 rgba(212,175,55,.65)}100%{box-shadow:0 0 0 14px rgba(212,175,55,0)}}
+    .card.added{animation:ring .75s ease-out;border-color:rgba(212,175,55,.65)}
+    .added-badge{
+      position:absolute;bottom:8px;right:8px;
+      background:rgba(20,20,26,.9);border:1px solid rgba(212,175,55,.5);color:var(--brand-2);
+      padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
+      pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5);
+    }
     @keyframes cover-bump{0%{transform:scale(1)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
     .cover.bump img{animation:cover-bump .45s ease-out}
 
     .confetti{position:fixed;pointer-events:none;inset:0;z-index:998}
 
-    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:1000}
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      z-index:1000;padding:16px;
+    }
     .modal.show{display:flex}
-    .modal-card{width:min(520px,90vw);background:#181818;border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
-    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
-    .modal-title{font-weight:800}
-    .modal-body{padding: 15px; color: #b3b3b3; line-height: 1.6;}
-    .modal-close{background:#262626;border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
-    .button-group{text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;}
+    .modal-card{
+      width:min(520px,92vw);background:#121217;
+      border:1px solid rgba(212,175,55,.35);border-radius:24px;
+      box-shadow:0 24px 60px rgba(0,0,0,.8);overflow:hidden;
+    }
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+    .modal-title{font-weight:800;font-size:17px;color:#f5f4f0}
+    .modal-body{padding:20px;color:var(--muted);line-height:1.6;font-size:14px}
+    .modal-body strong{color:var(--brand-2)}
+    .modal-close{
+      background:#1a1a21;border:1px solid #2d2a23;color:var(--muted);
+      border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:12px;
+      transition:all .15s ease;
+    }
+    .modal-close:hover{background:#25252e;color:#f5f4f0}
+    .button-group{text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center}
 
-    footer{margin-top:auto;padding:12px;text-align:center;color:#b3b3b3;font-size:12px}
-    footer a{color:var(--brand);text-decoration:none}
-    .live-indicator{display:inline-flex;align-items:center;gap:5px;color:var(--brand);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+    footer{margin-top:auto;padding:16px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid #1a1813}
+    footer a{color:var(--brand-2);text-decoration:none;font-weight:500}
+    footer a:hover{text-decoration:underline}
+
+    .live-indicator{display:inline-flex;align-items:center;gap:5px;color:var(--brand-2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
     .live-indicator::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:live-pulse 1.8s infinite}
     @keyframes live-pulse{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
-    @media (max-width:520px){.appbar-inner{display:flex;flex-wrap:nowrap;gap:6px;padding-inline:6px}.brand{flex:0 0 auto}.search-form{flex:1;min-width:0;gap:6px}.searchbar{width:auto;padding-inline:9px}.searchbar input{font-size:16px}#search-btn{padding-inline:10px}}
+
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-track{background:#09090b}
+    ::-webkit-scrollbar-thumb{background:#2b271f;border-radius:9999px}
+    ::-webkit-scrollbar-thumb:hover{background:#423c2f}
+
+    @media (max-width:520px){
+      .appbar-inner{display:flex;flex-wrap:nowrap;gap:8px;padding-inline:12px}
+      .brand{flex:0 0 auto}
+      .search-form{flex:1;min-width:0;gap:8px}
+      .searchbar{width:auto;padding-inline:10px}
+      .searchbar input{font-size:16px}
+      #search-btn{padding-inline:12px}
+    }
   </style>
 </head>
 <body>
@@ -142,9 +278,9 @@
       </a>
       <form id="search-form" class="search-form" role="search">
         <div class="searchbar">
-          <input id="song-query" type="search" placeholder="Cerca brani, artisti, album…" autocomplete="off" aria-label="Cerca brani" />
+          <input id="song-query" type="search" placeholder="Search tracks, artists, albums…" autocomplete="off" aria-label="Search tracks" />
         </div>
-        <button id="search-btn" class="btn" type="submit">Cerca</button>
+        <button id="search-btn" class="btn" type="submit">Search</button>
       </form>
     </div>
   </header>
@@ -152,17 +288,17 @@
   <main class="container">
     <div class="content">
       <section>
-        <div id="state-empty" class="state active">Inizia cercando la tua canzone preferita.</div>
-        <div id="state-loading" class="state">Ricerca in corso… attendi.</div>
-        <div id="state-error" class="state">Qualcosa è andato storto. Riprova.</div>
+        <div id="state-empty" class="state active">Start by searching for your favorite song.</div>
+        <div id="state-loading" class="state">Searching… please wait.</div>
+        <div id="state-error" class="state">Something went wrong. Try again.</div>
         <ul id="results" class="grid" aria-label="Search results"></ul>
       </section>
 
       <aside class="panel">
         <div class="panel-tabs">
-          <button class="tab-btn active" data-tab="playing">Ora</button>
-          <button class="tab-btn" data-tab="queue">A breve</button>
-          <button class="tab-btn" data-tab="history">Aggiunte da te</button>
+          <button class="tab-btn active" data-tab="playing">Now</button>
+          <button class="tab-btn" data-tab="queue">Up next</button>
+          <button class="tab-btn" data-tab="history">Added by you</button>
         </div>
 
         <div id="tab-content-playing" class="tab-content active">
@@ -173,18 +309,18 @@
               <div id="np-artists-main"></div>
             </div>
           </div>
-          <div id="np-idle">Nessun brano in riproduzione.</div>
+          <div id="np-idle">No track currently playing.</div>
         </div>
         
         <div id="tab-content-queue" class="tab-content">
           <ul id="real-queue-list" class="q-list"></ul>
-          <div id="queue-idle">La coda di riproduzione è vuota.</div>
+          <div id="queue-idle">The playback queue is empty.</div>
         </div>
 
         <div id="tab-content-history" class="tab-content">
           <div class="panel-head">
-            <h2>Ultime Aggiunte <span id="hist-count" style="color:var(--muted);font-weight:500"></span></h2>
-            <button id="clear-history" class="btn small ghost" title="Pulisci cronologia">Pulisci</button>
+            <h2>Recently Added <span id="hist-count" style="color:var(--muted);font-weight:500"></span></h2>
+            <button id="clear-history" class="btn small ghost" title="Clear history">Clear</button>
           </div>
           <ul id="user-queue" class="q-list" aria-live="polite" aria-label="Last 5 added"></ul>
         </div>
@@ -192,49 +328,49 @@
     </div>
   </main>
 
-  <!-- Modal Tutorial e Consenso -->
-  <div id="tutorial-modal" class="modal" role="dialog" aria-label="Benvenuto!">
+  <!-- Tutorial and Consent Modal -->
+  <div id="tutorial-modal" class="modal" role="dialog" aria-label="Welcome!">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title" id="event-title">Benvenuto!</div>
+        <div class="modal-title" id="event-title">Welcome!</div>
       </div>
       <div class="modal-body">
         <!-- Step 1: Tutorial -->
         <div id="tutorial-step-1">
-          <p>Questa è la console per richiedere le tue canzoni preferite!</p>
-          <p><strong>Come funziona:</strong></p>
+          <p>This is the console to request your favorite songs!</p>
+          <p><strong>How it works:</strong></p>
           <ol style="padding-left: 20px;">
-            <li>Usa la barra di ricerca in alto per trovare un brano.</li>
-            <li>Clicca su "Aggiungi alla coda" per inserirlo nella playlist.</li>
-            <li>Il tuo brano verrà messo in coda e suonato presto!</li>
+            <li>Use the search bar at the top to find a track.</li>
+            <li>Click on "Add to queue" to add it to the playlist.</li>
+            <li>Your track will be queued up and played soon!</li>
           </ol>
           <div class="button-group">
-            <button id="tutorial-next-btn" class="btn">Ho capito, iniziamo!</button>
+            <button id="tutorial-next-btn" class="btn">Got it, let's start!</button>
           </div>
         </div>
-        <!-- Step 2: Consenso Analytics -->
+        <!-- Step 2: Analytics Consent -->
         <div id="tutorial-step-2" style="display: none;">
-            <p>Per migliorare l'applicazione, raccogliamo dati di utilizzo anonimi tramite Google Analytics. La tua privacy è importante per noi.</p>
-            <p>Accetti la raccolta di questi dati?</p>
+            <p>To improve the application, we collect anonymous usage data via Google Analytics. Your privacy is important to us.</p>
+            <p>Do you accept the collection of this data?</p>
             <div class="button-group">
-                <button id="ga-accept-btn" class="btn">Accetta</button>
-                <button id="ga-refuse-btn" class="btn ghost">Rifiuta</button>
+                <button id="ga-accept-btn" class="btn">Accept</button>
+                <button id="ga-refuse-btn" class="btn ghost">Decline</button>
             </div>
         </div>
       </div>
     </div>
   </div>
 
-  <footer>Sviluppato da <a href="https://senioxtreme.it" target="_blank" rel="noreferrer noopener">Senioxtreme</a> · <a href="/admin.html">Area organizzatore</a></footer>
+  <footer>Developed by <a href="https://senioxtreme.it" target="_blank" rel="noreferrer noopener">Senioxtreme</a> · <a href="/admin.html">Organizer area</a></footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"><span class="icon">✓</span><span id="toast-text"></span></div>
   <canvas id="confetti" class="confetti"></canvas>
 
-  <div id="embed-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Anteprima traccia">
+  <div id="embed-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Track preview">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title">Anteprima Traccia</div>
-        <button id="embed-close" class="modal-close">Chiudi</button>
+        <div class="modal-title">Track Preview</div>
+        <button id="embed-close" class="modal-close">Close</button>
       </div>
       <div class="modal-body" style="padding:0">
         <iframe id="embed-frame" style="border:none;width:100%;height:152px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -249,7 +385,7 @@
         const txt=document.getElementById('toast-text');
         if(!t||!txt) return;
         const m=(msg==null?'':String(msg));
-        const isErr=/error|slow|limit|riprov|problem|no active device|valid search term|device|canzone è già in coda/i.test(m);
+        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue/i.test(m);
         const icon=t.querySelector('.icon');
         if(icon) icon.textContent = isErr ? '⚠' : '✓';
         t.classList.toggle('error', isErr);
@@ -330,7 +466,7 @@
       }
 
       function decideLayout(){
-        // Spotify può restituire immagini con proporzioni diverse: i risultati restano sempre in griglia.
+        // Spotify may return images with different aspect ratios: results always stay in a grid.
         results.classList.remove('list');
         results.classList.add('grid');
       }
@@ -354,19 +490,19 @@
 
       clearBtn.addEventListener('click', ()=>{
         stopPreview(); closeEmbed(); localStorage.removeItem('userQueue'); localStorage.removeItem('addHistory');
-        renderQueue(); showPopup('Cronologia pulita');
+        renderQueue(); showPopup('History cleared');
       });
 
       function stopPreview(){
         try{ audio.pause(); audio.currentTime=0; }catch{}
-        if(currentPreviewBtn){ currentPreviewBtn.textContent='Anteprima'; currentPreviewBtn.dataset.playing='false'; currentPreviewBtn.setAttribute('aria-pressed','false'); currentPreviewBtn=null; }
+        if(currentPreviewBtn){ currentPreviewBtn.textContent='Preview'; currentPreviewBtn.dataset.playing='false'; currentPreviewBtn.setAttribute('aria-pressed','false'); currentPreviewBtn=null; }
       }
       
       function openEmbedForUri(uri){
         const id = (uri||'').split(':')[2] || '';
-        if(!id){ showPopup('Anteprima non disponibile per questa traccia.'); return; }
+        if(!id){ showPopup('Preview not available for this track.'); return; }
         stopPreview();
-        embedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(id)}?utm_source=generator`;
+        embedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(id)}?utm_source=generator&theme=0`;
         modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
       }
       function closeEmbed(){
@@ -382,7 +518,7 @@
           audio.src = url;
           audio.play().then(() => {
             btn.textContent = 'Stop'; btn.dataset.playing = 'true'; btn.setAttribute('aria-pressed','true'); currentPreviewBtn = btn;
-          }).catch(() => showPopup('Impossibile riprodurre l\'anteprima. Controlla i permessi audio.'));
+          }).catch(() => showPopup('Unable to play preview. Check audio permissions.'));
         } else {
           openEmbedForUri(uri);
         }
@@ -392,26 +528,26 @@
       window.UIBridge={
         showLoading:()=>setState('loading'),
         showEmpty:()=>setState('empty'),
-        showError:(msg)=>{error.textContent=msg||'Qualcosa è andato storto.';setState('error');},
+        showError:(msg)=>{error.textContent=msg||'Something went wrong.';setState('error');},
         showToast:(msg)=>showPopup(msg),
         renderItems:(items, query)=>{
           results.innerHTML=''; setState('');
           if(!items || !items.length){
             const errorDiv = document.getElementById('state-error');
-            errorDiv.textContent = `Nessun risultato per "${query || 'la tua ricerca'}". Prova un altro termine.`;
+            errorDiv.textContent = `No results for "${query || 'your search'}". Try another term.`;
             setState('error'); return;
           }
           
           const frag=document.createDocumentFragment();
           items.slice(0,10).forEach((it)=>{
             const li=document.createElement('li');li.className='card';
-            li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Copertina di ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false">Anteprima</button><button class="btn small" data-act="queue">Aggiungi alla coda</button></div>`;
+            li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false">Preview</button><button class="btn small" data-act="queue">Add to queue</button></div>`;
             li.querySelector('[data-act="preview"]').addEventListener('click', ()=> togglePreview(li.querySelector('[data-act="preview"]'), it.preview, it.uri));
             
             li.querySelector('[data-act="queue"]').addEventListener('click', async (e)=>{
               const btn = e.target;
               if(window.nowPlayingUri === it.uri || window.queueUris.includes(it.uri)) {
-                showPopup('Questa canzone è già in coda o in riproduzione.');
+                showPopup('This song is already in queue or currently playing.');
                 return;
               }
               if(typeof window.canAddTrack==='function' && !window.canAddTrack()) return;
@@ -430,11 +566,11 @@
               const cover=li.querySelector('.cover');
               if(cover){
                 cover.classList.add('bump'); setTimeout(()=>cover.classList.remove('bump'),500);
-                const badge=document.createElement('div');badge.className='added-badge';badge.textContent='In coda ✓';
+                const badge=document.createElement('div');badge.className='added-badge';badge.textContent='Queued ✓';
                 cover.appendChild(badge); setTimeout(()=>badge.remove(),1200);
               }
               li.classList.add('added'); setTimeout(()=>li.classList.remove('added'),800);
-              showPopup('Aggiunto: '+(it.title||''));
+              showPopup('Added: '+(it.title||''));
               fireConfetti();
               window.dispatchEvent(new CustomEvent('queue:changed'));
               results.innerHTML=''; q.value=''; setState('empty'); window.scrollTo({top:0,behavior:'smooth'});
@@ -449,7 +585,7 @@
 
       function triggerSearch(){
         stopPreview(); closeEmbed();
-        const term=q.value.trim(); if(!term){showPopup('Inserisci un termine di ricerca valido.'); return;}
+        const term=q.value.trim(); if(!term){showPopup('Please enter a valid search term.'); return;}
         setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:10}}));
       }
       searchForm.addEventListener('submit',(e)=>{e.preventDefault();triggerSearch();});
@@ -460,7 +596,7 @@
   </script>
   
   <script>
-    // --- NUOVA LOGICA PER TUTORIAL, CONSENSO E ANALYTICS ---
+    // --- NEW LOGIC FOR TUTORIAL, CONSENT, AND ANALYTICS ---
     (function() {
       const tutorialModal = document.getElementById('tutorial-modal');
       const step1 = document.getElementById('tutorial-step-1');
@@ -471,7 +607,7 @@
       
       function initializeGoogleAnalytics(gaId) {
         if (!/^G-[A-Z0-9]+$/i.test(gaId || '')) return;
-        console.log(`Analytics-Consenso dato. Caricamento GA con ID: ${gaId}`);
+        console.log(`Analytics-Consent given. Loading GA with ID: ${gaId}`);
         const script1 = document.createElement('script');
         script1.async = true;
         script1.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
@@ -539,7 +675,7 @@
                   img.alt = '';
                   img.width = 32;
                   img.height = 32;
-                  img.style.cssText = 'width:32px;height:32px;object-fit:contain';
+                  img.style.cssText = 'width:40px;height:40px;object-fit:contain;border-radius:14px';
                   mark.replaceWith(img);
                 }
               }
@@ -554,7 +690,7 @@
           }
           const titleElement = document.getElementById('event-title');
           if (titleElement && config.eventName) {
-            titleElement.textContent = `Benvenuto a ${config.eventName}!`;
+            titleElement.textContent = `Welcome to ${config.eventName}!`;
           }
 
           const gaId = config.googleAnalyticsId;
@@ -563,22 +699,22 @@
           if (gaId) {
             if (consent === 'true') {
               initializeGoogleAnalytics(gaId);
-            } else if (consent === null) { // Chiedi solo se non è mai stato chiesto prima
+            } else if (consent === null) { // Only ask if never asked before
               showTutorial(() => {
                 askForConsent(gaId, () => {
                   tutorialModal.classList.remove('show');
                 });
               });
             }
-          } else { // Flusso normale senza analytics
+          } else { // Normal flow without analytics
             showTutorial(() => {
               tutorialModal.classList.remove('show');
             });
           }
 
         } catch (error) {
-          console.warn('Impossibile caricare la configurazione dell\'evento.', error);
-          // Anche se la config fallisce, mostra il tutorial base
+          console.warn('Unable to load event configuration.', error);
+          // Even if config fails, show the basic tutorial
           showTutorial(() => tutorialModal.classList.remove('show'));
         }
       }
@@ -627,8 +763,8 @@
           ]);
           if (!playerResponse.ok || !queueResponse.ok) {
             const scopeMessage = playerResponse.status === 403 || queueResponse.status === 403
-              ? 'Collega nuovamente Spotify con lo scope di lettura della riproduzione.'
-              : 'Stato Spotify momentaneamente non disponibile.';
+              ? 'Reconnect Spotify with the playback read scope.'
+              : 'Spotify status temporarily unavailable.';
             npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = scopeMessage;
             queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = scopeMessage;
             window.nowPlayingUri = null; window.queueUris = [];
@@ -645,7 +781,7 @@
               npArtists.textContent = playerData.track.artists; window.nowPlayingUri = playerData.track.uri;
             }
           } else {
-            npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'Nessun brano in riproduzione.'; window.nowPlayingUri = null;
+            npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'No track currently playing.'; window.nowPlayingUri = null;
           }
 
           const queueItems = queueData.queue || [];
@@ -662,12 +798,12 @@
             });
             queueList.appendChild(frag);
           } else {
-            queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'La coda di riproduzione è vuota.';
+            queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'The playback queue is empty.';
           }
         } catch (error) {
-          console.warn('Errore aggiornamento dati.', error);
-          npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'Stato Spotify momentaneamente non disponibile.'; window.nowPlayingUri = null;
-          queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'Stato Spotify momentaneamente non disponibile.'; window.queueUris = [];
+          console.warn('Error updating data.', error);
+          npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'Spotify status temporarily unavailable.'; window.nowPlayingUri = null;
+          queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'Spotify status temporarily unavailable.'; window.queueUris = [];
         } finally { updating = false;
         }
       }
