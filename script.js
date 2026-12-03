@@ -9,7 +9,7 @@ async function request(path, options = {}) {
   let data = null;
   try { data = await response.json(); } catch {}
   if (!response.ok) {
-    const error = new Error(data?.error || 'Operazione non riuscita.');
+    const error = new Error(data?.error || 'Operation failed.');
     error.status = response.status; error.retryAfter = data?.retryAfter;
     throw error;
   }
@@ -25,11 +25,11 @@ async function addToQueue(trackUri) {
   if (!/^spotify:track:[A-Za-z0-9]{22}$/.test(trackUri || '')) return false;
   try {
     await request('/add', { method: 'POST', body: JSON.stringify({ uri: trackUri }) });
-    window.UIBridge?.showToast?.('Aggiunto! Il tuo brano verrà suonato a breve!');
+    window.UIBridge?.showToast?.('Added! Your track will be played shortly!');
     return true;
   } catch (error) {
     const message = error.status === 429 && error.retryAfter
-      ? `Limite raggiunto. Riprova tra ${Math.ceil(error.retryAfter / 60)} minuti.`
+      ? `Rate limit reached. Try again in ${Math.ceil(error.retryAfter / 60)} minutes.`
       : error.message;
     window.UIBridge?.showToast?.(message);
     return false;
@@ -39,18 +39,18 @@ window.addToQueue = addToQueue;
 
 async function doSearch(query, limit = 10) {
   const q = (query || '').trim();
-  if (q.length < 2) { window.UIBridge?.showToast?.('Inserisci almeno 2 caratteri.'); return; }
+  if (q.length < 2) { window.UIBridge?.showToast?.('Please enter at least 2 characters.'); return; }
   try {
     searchAbort?.abort(); searchAbort = new AbortController();
     window.UIBridge?.showLoading?.();
     const response = await fetch(`${API}/search?q=${encodeURIComponent(q)}&limit=${limit}`, { signal: searchAbort.signal, headers: { Accept: 'application/json' } });
     const data = await response.json();
-    if (!response.ok) throw new Error(data?.error || 'Ricerca non disponibile.');
+    if (!response.ok) throw new Error(data?.error || 'Search unavailable.');
     // Keep the API model independent from the legacy UI model.
     const items = (data.items || []).map(track => ({
       image: track.albumCover || '',
-      title: track.track || 'Traccia sconosciuta',
-      subtitle: track.artists || 'Artista sconosciuto',
+      title: track.track || 'Unknown track',
+      subtitle: track.artists || 'Unknown artist',
       uri: track.uri || '',
       preview: track.preview || null,
     }));
