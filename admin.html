@@ -78,6 +78,33 @@
   h1{font-size:22px;margin-bottom:6px}
   h2{font-size:16px}
 
+  /* Toggle Switch Styles */
+  .power-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .switch-wrap{display:flex;align-items:center;gap:12px}
+  .switch{position:relative;display:inline-block;width:54px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{
+    position:absolute;cursor:pointer;inset:0;
+    background:#24242c;border:1px solid #3a362c;border-radius:999px;
+    transition:.25s ease;
+  }
+  .slider::before{
+    position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;
+    background:#9a968c;border-radius:50%;transition:.25s ease;
+  }
+  .switch input:checked + .slider{
+    background:rgba(29,185,84,.25);border-color:var(--spotify);
+    box-shadow:0 0 16px rgba(29,185,84,.25);
+  }
+  .switch input:checked + .slider::before{
+    transform:translateX(24px);background:var(--spotify-2);
+  }
+  .status-pill{
+    padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .status-pill.on{background:rgba(29,185,84,.18);color:var(--spotify-2);border:1px solid rgba(29,185,84,.4)}
+  .status-pill.off{background:rgba(239,68,68,.18);color:var(--red);border:1px solid rgba(239,68,68,.4)}
+
   button{
     border:1px solid rgba(29,185,84,.45);border-radius:12px;padding:10px 16px;
     background:var(--spotify);color:#07130b;font:inherit;font-weight:700;font-size:13px;
@@ -176,6 +203,23 @@
     </header>
 
     <div class="grid">
+      <div class="card wide">
+        <div class="power-row">
+          <div>
+            <h2>Guest Queue Access</h2>
+            <p class="muted" style="margin:4px 0 0">Turn OFF when you are not at an event so guests cannot add songs.</p>
+          </div>
+          <div class="switch-wrap">
+            <span id="power-badge" class="status-pill on">ACTIVE</span>
+            <label class="switch" aria-label="Toggle guest queue access">
+              <input type="checkbox" id="power-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <p id="power-message" class="error" style="margin-top:8px" role="status"></p>
+      </div>
+
       <div class="card">
         <div class="muted">Playback status</div>
         <div class="metric" id="playing">—</div>
@@ -227,7 +271,17 @@
 const $=selector=>document.querySelector(selector);
 const login=$('#login');
 const dashboard=$('#dashboard');
+const powerToggle=$('#power-toggle');
+const powerBadge=$('#power-badge');
+const powerMessage=$('#power-message');
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+function renderPowerUI(enabled){
+  powerToggle.checked = enabled;
+  powerBadge.textContent = enabled ? 'ON · LIVE' : 'OFF · PAUSED';
+  powerBadge.className = 'status-pill ' + (enabled ? 'on' : 'off');
+}
+
 async function api(path,options={}){
   const response=await fetch('/api/admin/'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
   const data=await response.json().catch(()=>({}));
@@ -238,6 +292,29 @@ async function api(path,options={}){
   }
   return data;
 }
+
+async function loadPowerState(){
+  try{
+    const res = await api('toggle');
+    renderPowerUI(res.enabled !== false);
+  }catch{}
+}
+
+powerToggle.addEventListener('change', async () => {
+  const desired = powerToggle.checked;
+  powerMessage.textContent = '';
+  try{
+    const res = await api('toggle', {
+      method: 'POST',
+      body: JSON.stringify({ enabled: desired })
+    });
+    renderPowerUI(res.enabled);
+  }catch(err){
+    renderPowerUI(!desired);
+    powerMessage.textContent = err.message;
+  }
+});
+
 async function load(){
   try{
     const data=await api('status');
@@ -270,7 +347,7 @@ $('#login-form').addEventListener('submit',async event=>{
   try{
     await api('login',{method:'POST',body:JSON.stringify({password:$('#password').value})});
     $('#password').value='';
-    await load();
+    await Promise.all([load(), loadPowerState()]);
   }catch(error){
     $('#login-error').textContent=error.message;
   }
@@ -284,12 +361,13 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
     $('#action-message').textContent=error.message;
   }
 }));
-$('#refresh').addEventListener('click',load);
+$('#refresh').addEventListener('click',()=>{ load(); loadPowerState(); });
 $('#logout').addEventListener('click',async()=>{
   await api('logout',{method:'POST'});
   login.hidden=false;dashboard.hidden=true;
 });
 load();
+loadPowerState();
 setInterval(load,15000);
 </script>
 </body>
