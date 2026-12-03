@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090b">
+<meta name="robots" content="noindex, nofollow" />
 <title>SQM · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -105,13 +106,13 @@
 
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .login{max-width:410px;margin:12vh auto;padding:28px;border-radius:24px;border-color:rgba(212,175,55,.35)}
-  .login input, .form-group input, .form-group textarea{
+  .login input{
     width:100%;padding:12px 14px;border:1px solid var(--border);
-    background:#09090b;color:#f5f4f0;border-radius:12px;margin:8px 0 14px 0;font:inherit;font-size:14px;
+    background:#09090b;color:#f5f4f0;border-radius:12px;margin:14px 0;font:inherit;font-size:14px;
     outline:none;transition:border-color .18s ease, box-shadow .18s ease;
   }
-  .login input::placeholder, .form-group input::placeholder, .form-group textarea::placeholder{color:#736f66}
-  .login input:focus, .form-group input:focus, .form-group textarea:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 18px rgba(212,175,55,.10)}
+  .login input::placeholder{color:#736f66}
+  .login input:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 18px rgba(212,175,55,.10)}
   .error{color:var(--red);min-height:20px;font-size:13px;margin:10px 0 0}
 
   .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -167,7 +168,7 @@
   <section id="dashboard" hidden>
     <header class="top">
       <div>
-        <div class="brand">Spotify Queue Manager</div>
+        <div class="brand">Event Queue Manager</div>
         <div class="muted">Organizer panel · auto-refreshing</div>
       </div>
       <span class="live">● LIVE CONTROL</span>
@@ -186,25 +187,6 @@
       <div class="card">
         <div class="muted">Last updated</div>
         <div class="metric" id="updated">—</div>
-      </div>
-
-      <div class="card wide">
-        <div class="section-title">
-          <h2>Event Customization</h2>
-          <span class="muted">Saved locally</span>
-        </div>
-        <form id="config-form" style="margin-top: 14px;">
-          <div class="form-group">
-            <label class="muted" for="event-name-input">Event Name</label>
-            <input id="event-name-input" type="text" placeholder="e.g., Sarah's Birthday Party" />
-          </div>
-          <div class="form-group">
-            <label class="muted" for="event-desc-input">Welcome Message / About the Event</label>
-            <textarea id="event-desc-input" rows="3" placeholder="This is the console to request your favorite songs for tonight!"></textarea>
-          </div>
-          <button type="submit" class="secondary">Save Event Details</button>
-          <span id="config-saved-msg" style="margin-left: 12px; font-size: 13px; color: var(--spotify);" role="status"></span>
-        </form>
       </div>
 
       <div class="card wide">
@@ -231,10 +213,10 @@
 
       <div class="card wide">
         <div class="section-title">
-          <h2>Spotify Queue</h2>
+          <h2>Queue</h2>
           <span class="muted">Auto-updated</span>
         </div>
-        <div class="notice">Spotify does not allow removing individual tracks already in the queue. Use “Next track” to skip the currently playing song.</div>
+        <div class="notice">Individual tracks already in the queue cannot be removed. Use “Next track” to skip the currently playing song.</div>
         <div id="queue" class="queue"></div>
       </div>
     </div>
@@ -249,7 +231,11 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&
 async function api(path,options={}){
   const response=await fetch('/api/admin/'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw Error(data.error||'Operation failed');
+  if(!response.ok){
+    const raw = data.error || 'Operation failed';
+    const clean = /accesso|non autorizzato/i.test(raw) ? 'Admin login required.' : raw;
+    throw Error(clean);
+  }
   return data;
 }
 async function load(){
@@ -271,26 +257,13 @@ async function load(){
       queue.appendChild(item);
     });
   }catch(error){
-    if(error.message.includes('Accesso') || error.message.toLowerCase().includes('unauthorized') || error.message.toLowerCase().includes('access')){
+    if(error.message.toLowerCase().includes('unauthorized') || error.message.toLowerCase().includes('login required')){
       login.hidden=false;dashboard.hidden=true;
     }else{
       $('#action-message').textContent=error.message;
     }
   }
 }
-
-// Load saved config into admin inputs
-$('#event-name-input').value = localStorage.getItem('sqm_event_name') || '';
-$('#event-desc-input').value = localStorage.getItem('sqm_event_desc') || '';
-
-$('#config-form').addEventListener('submit', e => {
-  e.preventDefault();
-  localStorage.setItem('sqm_event_name', $('#event-name-input').value.trim());
-  localStorage.setItem('sqm_event_desc', $('#event-desc-input').value.trim());
-  const msg = $('#config-saved-msg');
-  msg.textContent = 'Saved successfully!';
-  setTimeout(() => msg.textContent = '', 3000);
-});
 
 $('#login-form').addEventListener('submit',async event=>{
   event.preventDefault();$('#login-error').textContent='';
