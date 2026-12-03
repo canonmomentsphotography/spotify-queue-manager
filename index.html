@@ -240,63 +240,6 @@
     #np-artists-main{font-size:12px;color:var(--muted);margin-top:3px}
     #np-idle, #queue-idle{padding:40px 10px;color:var(--muted);text-align:center;font-size:13px}
 
-    /* Player Controls right under Now Playing */
-    .playback-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #211f19;
-    }
-    .btn-main-pause {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(212,175,55,.24), rgba(212,175,55,.09));
-      border: 1px solid rgba(212,175,55,.5);
-      color: var(--brand-2);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(212,175,55,.12);
-      transition: all .18s ease;
-    }
-    .btn-main-pause:hover {
-      filter: brightness(1.12);
-    }
-    .playback-row {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-sub-ctrl {
-      flex: 1;
-      padding: 9px;
-      border-radius: 10px;
-      background: #1a1a21;
-      border: 1px solid #2d2a23;
-      color: #f5f4f0;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all .18s ease;
-    }
-    .btn-sub-ctrl:hover {
-      background: #25252e;
-      border-color: rgba(212,175,55,.45);
-      color: var(--brand-2);
-    }
-    .btn-sub-ctrl.danger-ctrl {
-      background: rgba(153,27,27,.25);
-      border-color: rgba(239,68,68,.35);
-      color: #fecaca;
-    }
-    .btn-sub-ctrl.danger-ctrl:hover {
-      background: rgba(185,28,28,.4);
-      border-color: rgba(248,113,113,.6);
-      color: #fff;
-    }
-
     .panel .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
     .panel h2{margin:0;font-size:14px;font-weight:700;color:#f5f4f0}
     .q-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -455,14 +398,6 @@
               <div id="np-title-main"></div>
               <div id="np-artists-main"></div>
             </div>
-            <!-- Playback Control Buttons right under Now Playing -->
-            <div class="playback-controls">
-              <button type="button" id="ctrl-pause" class="btn-main-pause">Ⅱ Pause / Resume</button>
-              <div class="playback-row">
-                <button type="button" id="ctrl-back" class="btn-sub-ctrl">⏮ Back</button>
-                <button type="button" id="ctrl-next" class="btn-sub-ctrl danger-ctrl">⏭ Next</button>
-              </div>
-            </div>
           </div>
           <div id="np-idle">No track currently playing.</div>
         </div>
@@ -497,7 +432,7 @@
           <ol style="padding-left: 20px;">
             <li>Pick 1 of 12 recommendations or search above.</li>
             <li>Click on "Add to queue" or click past songs in your history to re-add them instantly.</li>
-            <li>Use the playback buttons under "Now" to control the music!</li>
+            <li>Your track will be queued up and played soon!</li>
           </ol>
           <div class="button-group">
             <button id="tutorial-next-btn" class="btn">Got it, let's start!</button>
@@ -591,18 +526,13 @@
       const recCardGrid = document.getElementById('rec-card-grid');
       const recModeBadge = document.getElementById('rec-mode-badge');
 
-      // Player Control Buttons under Now Playing
-      const ctrlPause = document.getElementById('ctrl-pause');
-      const ctrlBack = document.getElementById('ctrl-back');
-      const ctrlNext = document.getElementById('ctrl-next');
-
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const safeImage = (value) => /^https:\/\//i.test(String(value || '')) ? escapeHtml(value) : '';
       
       window.nowPlayingUri = null;
       window.queueUris = [];
 
-      // Expanded recommendation options to display 12 cards cleanly
+      // 12 Recommendation cards per mode
       const REC_OPTIONS = {
         season: [
           { key: 'winter', label: '❄️ Winter Cozy', desc: 'Acoustic & winter mood hits', query: 'winter cozy hits' },
@@ -616,7 +546,7 @@
           { key: 'roadtrip', label: '🚗 Road Trip', desc: 'Sing-along windows-down anthems', query: 'road trip sing along' },
           { key: 'sunset', label: '🌅 Golden Hour', desc: 'Melodic sunset electronic & pop', query: 'sunset chillout' },
           { key: 'festival', label: '🎪 Festival', desc: 'Main stage EDM & crowd favorites', query: 'festival anthems' },
-          { key: 'rainy', label: '🌧️ Rainy Day', desc: 'Melancholic piano & lo-fi moods', query: 'rainy day piano lo-fi' }
+          { key: 'rainy', label: '🌧️ Rainy Day', desc: 'Melancholic piano & lo-fi moods', query: 'rainy day piano lofi' }
         ],
         genre: [
           { key: 'pop', label: 'Pop Anthems', desc: 'Top chart hits & sing-alongs', query: 'pop hits' },
@@ -628,7 +558,7 @@
           { key: 'indie', label: 'Indie Gems', desc: 'Underground & alternative favorites', query: 'indie alternative gems' },
           { key: 'metal', label: 'Metal & Heavy', desc: 'Heavy riffs & powerful drums', query: 'metal rock essentials' },
           { key: 'jazz', label: 'Jazz & Soul', desc: 'Smooth brass & vintage grooves', query: 'modern jazz soul' },
-          { key: 'latin', label: 'Latin Rhythms', reg: 'Reggaeton & upbeat Latin tracks', desc: 'Reggaeton & Latin rhythms', query: 'latin reggaeton hits' },
+          { key: 'latin', label: 'Latin Rhythms', desc: 'Reggaeton & Latin rhythms', query: 'latin reggaeton hits' },
           { key: 'country', label: 'Country Roads', desc: 'Modern & classic country tunes', query: 'modern country hits' },
           { key: 'classical', label: 'Classical', desc: 'Orchestral & piano masterpieces', query: 'classical masterpiece piano' }
         ]
@@ -748,11 +678,11 @@
 
       function renderQueue(){
         const all=loadQueue();
-        const last5=all.slice(0,10); // Show up to 10 in history
+        const lastItems=all.slice(0,10);
         histCount.textContent = all.length ? `(${Math.min(all.length,10)}/${all.length})` : '';
         userQueue.innerHTML='';
         const frag=document.createDocumentFragment();
-        last5.forEach((t)=>{
+        lastItems.forEach((t)=>{
           const li=document.createElement('li'); 
           li.className='q-item clickable-history';
           li.title = 'Click to re-add to queue';
@@ -804,34 +734,6 @@
       }
       audio.addEventListener('ended', stopPreview);
 
-      // Admin actions helper for the new playback buttons under Now Playing
-      async function executeAdminAction(actionName, successMessage) {
-        try {
-          const response = await fetch('/api/admin/action', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: actionName })
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || 'Action failed (Admin password may be required).');
-          showPopup(successMessage);
-          window.dispatchEvent(new CustomEvent('queue:changed'));
-        } catch (err) {
-          showPopup(err.message || 'Action requires admin session.');
-        }
-      }
-
-      ctrlPause.addEventListener('click', () => {
-        // Toggle play/pause based on current state or alternate
-        executeAdminAction('pause', 'Playback toggled.');
-      });
-      ctrlBack.addEventListener('click', () => {
-        executeAdminAction('back', 'Previous track requested.');
-      });
-      ctrlNext.addEventListener('click', () => {
-        executeAdminAction('next', 'Skipped to next track.');
-      });
-
       window.UIBridge={
         showLoading:()=>setState('loading'),
         showEmpty:()=>setState('empty'),
@@ -849,7 +751,7 @@
           }
           
           const frag=document.createDocumentFragment();
-          items.slice(0,12).forEach((it)=>{
+          items.slice(0,10).forEach((it)=>{
             const li=document.createElement('li');li.className='card';
             li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false">Preview</button><button class="btn small" data-act="queue">Add to queue</button></div>`;
             li.querySelector('[data-act="preview"]').addEventListener('click', ()=> togglePreview(li.querySelector('[data-act="preview"]'), it.preview, it.uri));
@@ -869,7 +771,6 @@
               if(!ok) return;
 
               const data=loadQueue();
-              // Save title, subtitle, image, and Spotify track uri for quick re-adding
               data.unshift({title:it.title, subtitle:it.subtitle, img:it.image, uri:it.uri});
               saveQueue(data); renderQueue();
               if(typeof window.saveTrackAddition==='function') window.saveTrackAddition();
@@ -899,7 +800,7 @@
       function triggerSearch(){
         stopPreview(); closeEmbed();
         const term=q.value.trim(); if(!term){showPopup('Please enter a valid search term.'); return;}
-        setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:12}}));
+        setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:10}}));
       }
       searchForm.addEventListener('submit',(e)=>{e.preventDefault();activeChipKey='';renderFiltersAndCards();triggerSearch();});
       window.addEventListener('keydown',(e)=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}if(e.key==='Enter'&&document.activeElement===q){activeChipKey='';renderFiltersAndCards();triggerSearch();}});
@@ -1108,7 +1009,7 @@
             });
             queueList.appendChild(frag);
           } else {
-            queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'The playback queue is empty. (Note: Spotify only exposes upcoming tracks added via API to this queue list).';
+            queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'The playback queue is empty.';
           }
         } catch (error) {
           console.warn('Error updating data.', error);
