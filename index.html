@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#09090b" />
-  <title>SpotifyQManager</title>
+  <title>SQM</title>
   <link id="page-icon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48'%3E%E2%99%AB%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -240,40 +240,27 @@
     #np-artists-main{font-size:12px;color:var(--muted);margin-top:3px}
     #np-idle, #queue-idle{padding:40px 10px;color:var(--muted);text-align:center;font-size:13px}
 
-    /* Next & Back Controls right under Now Playing */
-    .playback-controls {
+    /* Album & Artist Info display in place of Back/Next */
+    .np-details-footer {
       margin-top: 14px;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid #211f19;
+      text-align: left;
     }
-    .playback-row {
-      display: flex;
-      gap: 8px;
+    .np-album-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--brand-2);
+      letter-spacing: .05em;
+      margin-bottom: 2px;
     }
-    .btn-sub-ctrl {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      background: #1a1a21;
-      border: 1px solid #2d2a23;
-      color: #f5f4f0;
-      font-weight: 600;
+    .np-album-name {
       font-size: 13px;
-      cursor: pointer;
-      transition: all .18s ease;
-    }
-    .btn-sub-ctrl:hover {
-      background: #25252e;
-      border-color: rgba(212,175,55,.45);
-      color: var(--brand-2);
-    }
-    .btn-sub-ctrl.next-ctrl {
-      background: linear-gradient(135deg, rgba(212,175,55,.20), rgba(212,175,55,.08));
-      border-color: rgba(212,175,55,.45);
-      color: var(--brand-2);
-    }
-    .btn-sub-ctrl.next-ctrl:hover {
-      filter: brightness(1.12);
+      font-weight: 600;
+      color: #f5f4f0;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     .panel .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -378,7 +365,7 @@
   <header class="appbar">
     <div class="appbar-inner container">
       <a class="brand" id="home-link" href="#" aria-label="Home">
-        <span class="brand-mark" id="home-brand-mark" role="img" aria-label="Spotify Queue Manager">♫</span>
+        <span class="brand-mark" id="home-brand-mark" role="img" aria-label="SQM">♫</span>
       </a>
       <form id="search-form" class="search-form" role="search">
         <div class="searchbar">
@@ -416,7 +403,7 @@
         </div>
 
         <div id="state-loading" class="state">Searching… please wait.</div>
-        <div id="state-error" class="state">Spotify is temporarily unavailable. Try again.</div>
+        <div id="state-error" class="state">Music service is temporarily unavailable. Try again.</div>
         <ul id="results" class="grid" aria-label="Search results"></ul>
       </section>
 
@@ -434,12 +421,10 @@
               <div id="np-title-main"></div>
               <div id="np-artists-main"></div>
             </div>
-            <!-- Back & Next Buttons right under Now Playing -->
-            <div class="playback-controls">
-              <div class="playback-row">
-                <button type="button" id="ctrl-back" class="btn-sub-ctrl">⏮ Back</button>
-                <button type="button" id="ctrl-next" class="btn-sub-ctrl next-ctrl">⏭ Next</button>
-              </div>
+            <!-- Album and Artist Details in place of Back/Next buttons -->
+            <div class="np-details-footer">
+              <div class="np-album-label">Album</div>
+              <div id="np-album-main" class="np-album-name">—</div>
             </div>
           </div>
           <div id="np-idle">No track currently playing.</div>
@@ -470,11 +455,11 @@
       </div>
       <div class="modal-body">
         <div id="tutorial-step-1">
-          <p>This is the console to request your favorite songs!</p>
+          <p id="event-description">This is the interactive song request console! Search for your favorite tracks and add them straight to the live event playlist.</p>
           <p><strong>How it works:</strong></p>
           <ol style="padding-left: 20px;">
             <li>Pick a Season or Genre card, or search above.</li>
-            <li>Click on "Add to queue" or click past songs in your history to re-add them instantly.</li>
+            <li>Click "Add to queue" or tap past songs in your history to re-add them instantly.</li>
             <li>Your track will be queued up and played soon!</li>
           </ol>
           <div class="button-group">
@@ -493,7 +478,7 @@
     </div>
   </div>
 
-  <footer>Developed by <a href="https://senioxtreme.it" target="_blank" rel="noreferrer noopener">Senioxtreme</a> · <a href="/admin.html">Organizer area</a></footer>
+  <footer>Independent party queue tool · <a href="/admin.html">Organizer area</a></footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"><span class="icon">✓</span><span id="toast-text"></span></div>
   <canvas id="confetti" class="confetti"></canvas>
@@ -517,7 +502,7 @@
         const txt=document.getElementById('toast-text');
         if(!t||!txt) return;
         const m=(msg==null?'':String(msg));
-        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue|unavailable|non è momentaneamente disponibile|failed|requires admin/i.test(m);
+        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue|unavailable|non è momentaneamente disponibile|failed|requires admin|accesso|non autorizzato/i.test(m);
         const icon=t.querySelector('.icon');
         if(icon) icon.textContent = isErr ? '⚠' : '✓';
         t.classList.toggle('error', isErr);
@@ -568,9 +553,6 @@
       const recChipsContainer = document.getElementById('rec-chips');
       const recCardGrid = document.getElementById('rec-card-grid');
       const recModeBadge = document.getElementById('rec-mode-badge');
-
-      const ctrlBack = document.getElementById('ctrl-back');
-      const ctrlNext = document.getElementById('ctrl-next');
 
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const safeImage = (value) => /^https:\/\//i.test(String(value || '')) ? escapeHtml(value) : '';
@@ -688,7 +670,6 @@
       const loadQueue=()=>{ try{return JSON.parse(localStorage.getItem('userQueue')||'[]');}catch{return[]} };
       const saveQueue=(arr)=>{ try{localStorage.setItem('userQueue',JSON.stringify(arr));}catch{} };
 
-      // Re-add track to queue when clicking an item in "Added by you" history
       async function reAddTrack(uri, title) {
         if (!uri || !/^spotify:track:[A-Za-z0-9]{22}$/.test(uri)) {
           showPopup('Track URI not available for quick re-add.');
@@ -719,11 +700,9 @@
           li.className='q-item clickable-history';
           li.title = 'Click to re-add to queue';
           li.innerHTML = `${safeImage(t.img)?`<img src="${safeImage(t.img)}" alt="">`:''}<div style="min-width:0"><div class="qi-title">${escapeHtml(t.title)}</div><div class="qi-sub">${escapeHtml(t.subtitle)}</div></div>`;
-          
           li.addEventListener('click', () => {
             reAddTrack(t.uri, t.title);
           });
-
           frag.appendChild(li);
         });
         userQueue.appendChild(frag);
@@ -766,34 +745,11 @@
       }
       audio.addEventListener('ended', stopPreview);
 
-      async function executeAdminAction(actionName, successMessage) {
-        try {
-          const response = await fetch('/api/admin/action', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: actionName })
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || 'Action failed (Admin session required).');
-          showPopup(successMessage);
-          window.dispatchEvent(new CustomEvent('queue:changed'));
-        } catch (err) {
-          showPopup(err.message || 'Action requires admin login.');
-        }
-      }
-
-      ctrlBack.addEventListener('click', () => {
-        executeAdminAction('back', 'Previous track requested.');
-      });
-      ctrlNext.addEventListener('click', () => {
-        executeAdminAction('next', 'Skipped to next track.');
-      });
-
       window.UIBridge={
         showLoading:()=>setState('loading'),
         showEmpty:()=>setState('empty'),
         showError:(msg)=>{
-          const clean = /momentaneamente disponibile/i.test(msg || '') ? 'Spotify is temporarily unavailable.' : msg;
+          const clean = /momentaneamente disponibile/i.test(msg || '') ? 'Music service is temporarily unavailable.' : msg;
           error.textContent = clean || 'Something went wrong.';
           setState('error');
         },
@@ -873,6 +829,22 @@
       const nextBtn = document.getElementById('tutorial-next-btn');
       const acceptBtn = document.getElementById('ga-accept-btn');
       const refuseBtn = document.getElementById('ga-refuse-btn');
+      const titleElement = document.getElementById('event-title');
+      const descElement = document.getElementById('event-description');
+
+      const params = new URLSearchParams(window.location.search);
+      const customEventName = (params.get('event') || localStorage.getItem('sqm_event_name') || '').trim();
+      const customEventDesc = (params.get('desc') || localStorage.getItem('sqm_event_desc') || '').trim();
+
+      if (customEventName) {
+        if (titleElement) titleElement.textContent = `Welcome to ${customEventName}!`;
+        document.title = customEventName;
+        localStorage.setItem('sqm_event_name', customEventName);
+      }
+      if (customEventDesc) {
+        if (descElement) descElement.textContent = customEventDesc;
+        localStorage.setItem('sqm_event_desc', customEventDesc);
+      }
       
       function initializeGoogleAnalytics(gaId) {
         if (!/^G-[A-Z0-9]+$/i.test(gaId || '')) return;
@@ -893,13 +865,14 @@
       }
       
       function showTutorial(onComplete) {
-        if (localStorage.getItem('hasSeenTutorial') === 'true') {
+        const seenKey = customEventName ? `hasSeenTutorial_${customEventName}` : 'hasSeenTutorial';
+        if (localStorage.getItem(seenKey) === 'true') {
           onComplete();
           return;
         }
         tutorialModal.classList.add('show');
         nextBtn.onclick = () => {
-            localStorage.setItem('hasSeenTutorial', 'true');
+            localStorage.setItem(seenKey, 'true');
             onComplete();
         };
       }
@@ -923,9 +896,12 @@
       async function mainInitFlow() {
         try {
           const response = await fetch('/api/config');
-          if (!response.ok) return;
+          if (!response.ok) {
+            showTutorial(() => tutorialModal.classList.remove('show'));
+            return;
+          }
           const config = await response.json();
-          if (typeof config.pageName === 'string' && config.pageName.trim()) {
+          if (!customEventName && typeof config.pageName === 'string' && config.pageName.trim()) {
             document.title = config.pageName.trim();
             document.getElementById('home-link')?.setAttribute('aria-label', config.pageName.trim());
           }
@@ -955,8 +931,7 @@
             root.classList.add('custom-home-color');
             document.querySelector('meta[name="theme-color"]')?.setAttribute('content', config.homeColor);
           }
-          const titleElement = document.getElementById('event-title');
-          if (titleElement && config.eventName) {
+          if (!customEventName && titleElement && config.eventName && config.eventName !== 'Il Nostro Fantastico Evento') {
             titleElement.textContent = `Welcome to ${config.eventName}!`;
           }
 
@@ -1011,6 +986,7 @@
       const npCover = document.getElementById('np-cover-main');
       const npTitle = document.getElementById('np-title-main');
       const npArtists = document.getElementById('np-artists-main');
+      const npAlbum = document.getElementById('np-album-main');
       
       const queueList = document.getElementById('real-queue-list');
       const queueIdle = document.getElementById('queue-idle');
@@ -1029,8 +1005,8 @@
           ]);
           if (!playerResponse.ok || !queueResponse.ok) {
             const scopeMessage = playerResponse.status === 403 || queueResponse.status === 403
-              ? 'Reconnect Spotify with the playback read scope.'
-              : 'Spotify status temporarily unavailable.';
+              ? 'Reconnect playback account with read scope.'
+              : 'Music status temporarily unavailable.';
             npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = scopeMessage;
             queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = scopeMessage;
             window.nowPlayingUri = null; window.queueUris = [];
@@ -1043,8 +1019,11 @@
           if (playerData.isPlaying && playerData.track?.uri) {
             npIdle.style.display = 'none'; npCard.classList.add('visible');
             if (window.nowPlayingUri !== playerData.track.uri) {
-              npCover.src = playerData.track.albumCover || ''; npTitle.textContent = playerData.track.track;
-              npArtists.textContent = playerData.track.artists; window.nowPlayingUri = playerData.track.uri;
+              npCover.src = playerData.track.albumCover || ''; 
+              npTitle.textContent = playerData.track.track;
+              npArtists.textContent = playerData.track.artists; 
+              if (npAlbum) npAlbum.textContent = playerData.track.album || '—';
+              window.nowPlayingUri = playerData.track.uri;
             }
           } else {
             npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'No track currently playing.'; window.nowPlayingUri = null;
@@ -1068,8 +1047,8 @@
           }
         } catch (error) {
           console.warn('Error updating data.', error);
-          npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'Spotify status temporarily unavailable.'; window.nowPlayingUri = null;
-          queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'Spotify status temporarily unavailable.'; window.queueUris = [];
+          npCard.classList.remove('visible'); npIdle.style.display = 'block'; npIdle.textContent = 'Music status temporarily unavailable.'; window.nowPlayingUri = null;
+          queueList.style.display = 'none'; queueIdle.style.display = 'block'; queueIdle.textContent = 'Music status temporarily unavailable.'; window.queueUris = [];
         } finally { updating = false;
         }
       }
