@@ -282,10 +282,14 @@ function renderPowerUI(enabled){
   powerBadge.className = 'status-pill ' + (enabled ? 'on' : 'off');
 }
 
-async function api(path,options={}){
-  const response=await fetch('/api/admin/'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok){
+async function api(path, options = {}) {
+  const response = await fetch('/api/admin/' + path, {
+    credentials: 'same-origin',
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
     const raw = data.error || 'Operation failed';
     const clean = /accesso|non autorizzato/i.test(raw) ? 'Admin login required.' : raw;
     throw Error(clean);
