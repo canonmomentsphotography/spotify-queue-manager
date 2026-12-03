@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#09090b" />
-  <title>SQM</title>
+  <title>SpotifyQManager</title>
   <link id="page-icon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48'%3E%E2%99%AB%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -240,6 +240,42 @@
     #np-artists-main{font-size:12px;color:var(--muted);margin-top:3px}
     #np-idle, #queue-idle{padding:40px 10px;color:var(--muted);text-align:center;font-size:13px}
 
+    /* Next & Back Controls right under Now Playing */
+    .playback-controls {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #211f19;
+    }
+    .playback-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-sub-ctrl {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      background: #1a1a21;
+      border: 1px solid #2d2a23;
+      color: #f5f4f0;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .btn-sub-ctrl:hover {
+      background: #25252e;
+      border-color: rgba(212,175,55,.45);
+      color: var(--brand-2);
+    }
+    .btn-sub-ctrl.next-ctrl {
+      background: linear-gradient(135deg, rgba(212,175,55,.20), rgba(212,175,55,.08));
+      border-color: rgba(212,175,55,.45);
+      color: var(--brand-2);
+    }
+    .btn-sub-ctrl.next-ctrl:hover {
+      filter: brightness(1.12);
+    }
+
     .panel .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
     .panel h2{margin:0;font-size:14px;font-weight:700;color:#f5f4f0}
     .q-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -368,7 +404,7 @@
   <main class="container">
     <div class="content">
       <section>
-        <!-- Idle Recommendation Cards (12 items) -->
+        <!-- Idle Recommendation Cards (5 items per mode) -->
         <div id="state-empty" class="rec-panel">
           <div class="rec-panel-head">
             <h2 class="rec-panel-title">
@@ -397,6 +433,13 @@
             <div id="np-info-main">
               <div id="np-title-main"></div>
               <div id="np-artists-main"></div>
+            </div>
+            <!-- Back & Next Buttons right under Now Playing -->
+            <div class="playback-controls">
+              <div class="playback-row">
+                <button type="button" id="ctrl-back" class="btn-sub-ctrl">⏮ Back</button>
+                <button type="button" id="ctrl-next" class="btn-sub-ctrl next-ctrl">⏭ Next</button>
+              </div>
             </div>
           </div>
           <div id="np-idle">No track currently playing.</div>
@@ -430,7 +473,7 @@
           <p>This is the console to request your favorite songs!</p>
           <p><strong>How it works:</strong></p>
           <ol style="padding-left: 20px;">
-            <li>Pick 1 of 12 recommendations or search above.</li>
+            <li>Pick a Season or Genre card, or search above.</li>
             <li>Click on "Add to queue" or click past songs in your history to re-add them instantly.</li>
             <li>Your track will be queued up and played soon!</li>
           </ol>
@@ -474,7 +517,7 @@
         const txt=document.getElementById('toast-text');
         if(!t||!txt) return;
         const m=(msg==null?'':String(msg));
-        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue|unavailable|non è momentaneamente disponibile/i.test(m);
+        const isErr=/error|slow|limit|try again|problem|no active device|valid search term|device|song is already in queue|unavailable|non è momentaneamente disponibile|failed|requires admin/i.test(m);
         const icon=t.querySelector('.icon');
         if(icon) icon.textContent = isErr ? '⚠' : '✓';
         t.classList.toggle('error', isErr);
@@ -526,41 +569,30 @@
       const recCardGrid = document.getElementById('rec-card-grid');
       const recModeBadge = document.getElementById('rec-mode-badge');
 
+      const ctrlBack = document.getElementById('ctrl-back');
+      const ctrlNext = document.getElementById('ctrl-next');
+
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const safeImage = (value) => /^https:\/\//i.test(String(value || '')) ? escapeHtml(value) : '';
       
       window.nowPlayingUri = null;
       window.queueUris = [];
 
-      // 12 Recommendation cards per mode
+      // 5 Season cards and 5 Genre cards
       const REC_OPTIONS = {
         season: [
           { key: 'winter', label: '❄️ Winter Cozy', desc: 'Acoustic & winter mood hits', query: 'winter cozy hits' },
           { key: 'spring', label: '🌸 Spring Bloom', desc: 'Fresh indie & morning pop', query: 'spring indie pop' },
           { key: 'summer', label: '☀️ Summer Vibes', desc: 'Upbeat beach & party anthems', query: 'summer party hits' },
           { key: 'autumn', label: '🍂 Autumn Chill', desc: 'Warm indie & late-night acoustics', query: 'autumn indie' },
-          { key: 'night', label: '🌙 Late Night', desc: 'Midnight drive & synthwave moods', query: 'late night drive' },
-          { key: 'party', label: '🎉 Party Beats', desc: 'High energy club anthems', query: 'party hits' },
-          { key: 'workout', label: '⚡ Workout', desc: 'High tempo cardio motivation', query: 'workout motivation' },
-          { key: 'study', label: '☕ Coffeehouse', desc: 'Mellow acoustic background', query: 'acoustic coffeehouse' },
-          { key: 'roadtrip', label: '🚗 Road Trip', desc: 'Sing-along windows-down anthems', query: 'road trip sing along' },
-          { key: 'sunset', label: '🌅 Golden Hour', desc: 'Melodic sunset electronic & pop', query: 'sunset chillout' },
-          { key: 'festival', label: '🎪 Festival', desc: 'Main stage EDM & crowd favorites', query: 'festival anthems' },
-          { key: 'rainy', label: '🌧️ Rainy Day', desc: 'Melancholic piano & lo-fi moods', query: 'rainy day piano lofi' }
+          { key: 'night', label: '🌙 Late Night', desc: 'Midnight drive & synthwave moods', query: 'late night drive' }
         ],
         genre: [
           { key: 'pop', label: 'Pop Anthems', desc: 'Top chart hits & sing-alongs', query: 'pop hits' },
           { key: 'hiphop', label: 'Hip-Hop', desc: 'Rap essentials & modern beats', query: 'hip hop rap hits' },
           { key: 'rnb', label: 'R&B Grooves', desc: 'Smooth vocals & soul vibes', query: 'smooth rnb hits' },
           { key: 'rock', label: 'Rock & Alt', desc: 'Classic & alternative guitar anthems', query: 'alternative rock hits' },
-          { key: 'dance', label: 'Dance & EDM', desc: 'House, club & electronic energy', query: 'dance electronic hits' },
-          { key: 'chill', label: 'Chill & Lo-Fi', desc: 'Laid-back beats & relaxing tones', query: 'chill lofi beats' },
-          { key: 'indie', label: 'Indie Gems', desc: 'Underground & alternative favorites', query: 'indie alternative gems' },
-          { key: 'metal', label: 'Metal & Heavy', desc: 'Heavy riffs & powerful drums', query: 'metal rock essentials' },
-          { key: 'jazz', label: 'Jazz & Soul', desc: 'Smooth brass & vintage grooves', query: 'modern jazz soul' },
-          { key: 'latin', label: 'Latin Rhythms', desc: 'Reggaeton & Latin rhythms', query: 'latin reggaeton hits' },
-          { key: 'country', label: 'Country Roads', desc: 'Modern & classic country tunes', query: 'modern country hits' },
-          { key: 'classical', label: 'Classical', desc: 'Orchestral & piano masterpieces', query: 'classical masterpiece piano' }
+          { key: 'chill', label: 'Chill & Lo-Fi', desc: 'Laid-back beats & relaxing tones', query: 'chill lofi beats' }
         ]
       };
 
@@ -577,7 +609,7 @@
       function renderFiltersAndCards() {
         modeSeasonBtn.classList.toggle('active', recMode === 'season');
         modeGenreBtn.classList.toggle('active', recMode === 'genre');
-        recModeBadge.textContent = recMode === 'season' ? 'By Season / Mood' : 'By Genre';
+        recModeBadge.textContent = recMode === 'season' ? 'By Season' : 'By Genre';
 
         const list = REC_OPTIONS[recMode];
         recChipsContainer.innerHTML = list.map(item => `
@@ -734,6 +766,29 @@
       }
       audio.addEventListener('ended', stopPreview);
 
+      async function executeAdminAction(actionName, successMessage) {
+        try {
+          const response = await fetch('/api/admin/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: actionName })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Action failed (Admin session required).');
+          showPopup(successMessage);
+          window.dispatchEvent(new CustomEvent('queue:changed'));
+        } catch (err) {
+          showPopup(err.message || 'Action requires admin login.');
+        }
+      }
+
+      ctrlBack.addEventListener('click', () => {
+        executeAdminAction('back', 'Previous track requested.');
+      });
+      ctrlNext.addEventListener('click', () => {
+        executeAdminAction('next', 'Skipped to next track.');
+      });
+
       window.UIBridge={
         showLoading:()=>setState('loading'),
         showEmpty:()=>setState('empty'),
@@ -751,7 +806,7 @@
           }
           
           const frag=document.createDocumentFragment();
-          items.slice(0,10).forEach((it)=>{
+          items.slice(0,8).forEach((it)=>{
             const li=document.createElement('li');li.className='card';
             li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false">Preview</button><button class="btn small" data-act="queue">Add to queue</button></div>`;
             li.querySelector('[data-act="preview"]').addEventListener('click', ()=> togglePreview(li.querySelector('[data-act="preview"]'), it.preview, it.uri));
@@ -800,7 +855,7 @@
       function triggerSearch(){
         stopPreview(); closeEmbed();
         const term=q.value.trim(); if(!term){showPopup('Please enter a valid search term.'); return;}
-        setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:10}}));
+        setState('loading'); document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:8}}));
       }
       searchForm.addEventListener('submit',(e)=>{e.preventDefault();activeChipKey='';renderFiltersAndCards();triggerSearch();});
       window.addEventListener('keydown',(e)=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}if(e.key==='Enter'&&document.activeElement===q){activeChipKey='';renderFiltersAndCards();triggerSearch();}});
