@@ -1,48 +1,52 @@
-export async function onRequest(context) {
-  const { request, env, next } = context;
+export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
-  const pathname = url.pathname;
 
-  if (env.MAINTENANCE !== 'TRUE') {
-    const response = await next();
-    return secure(response);
+  // Always allow access to admin panel and admin API routes
+  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/admin')) {
+    return next();
   }
 
-  if (pathname.startsWith('/maintenance.html')) {
-    return secure(await next());
+  if (env.SQM_KV) {
+    const state = await env.SQM_KV.get('event_active');
+    if (state === 'false') {
+      // Block API queue/search requests when offline
+      if (url.pathname.startsWith('/api/')) {
+        return new Response(JSON.stringify({ error: 'Event is currently offline.' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Serve maintenance screen for guests
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Event Offline</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#09090b;color:#f5f4f0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;text-align:center}
+    .card{background:#121216;border:1px solid #26231c;border-radius:18px;padding:36px;max-width:440px;width:100%;box-shadow:0 16px 36px rgba(0,0,0,.55)}
+    .icon{font-size:42px;margin-bottom:14px;color:#d4af37}
+    h1{font-size:22px;margin:0 0 10px}
+    p{color:#9a968c;font-size:15px;margin:0;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">♫</div>
+    <h1>Service temporarily unavailable</h1>
+    <p>The event has ended or has not started yet.<br>Please check back later!</p>
+  </div>
+</body>
+</html>`;
+      return new Response(html, {
+        status: 503,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      });
+    }
   }
 
-  const maintenanceAsset = await env.ASSETS.fetch(new URL('/maintenance.html', request.url));
-  const safe = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const name = String(env.PAGE_NAME || env.EVENT_NAME || 'Spotify Queue Manager').trim().slice(0, 100);
-  const color = /^#[0-9a-fA-F]{6}$/.test(String(env.HOME_COLOR || '').trim()) ? String(env.HOME_COLOR).trim() : '#1ed760';
-  let icon = '';
-  try {
-    const url = new URL(String(env.HOME_ICON_URL || '').trim());
-    if (url.protocol === 'https:') icon = '<img class="event-icon" src="' + safe(url.href) + '" alt="">';
-  } catch {}
-  const html = (await maintenanceAsset.text())
-    .replace('__MAINTENANCE_TITLE__', safe(name + ' - Manutenzione'))
-    .replace('__MAINTENANCE_COLOR__', color)
-    .replace('__MAINTENANCE_ICON__', icon)
-    .replace('__MAINTENANCE_EVENT__', safe(name));
-  return secure(new Response(html, {
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Retry-After': '300',
-      'Cache-Control': 'no-store',
-    },
-  }));
-}
-
-function secure(response) {
-  const headers = new Headers(response.headers);
-  headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  headers.set('X-Frame-Options', 'SAMEORIGIN');
-  headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://www.google-analytics.com; frame-src https://open.spotify.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return next();
 }
