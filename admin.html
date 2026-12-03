@@ -105,13 +105,13 @@
 
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .login{max-width:410px;margin:12vh auto;padding:28px;border-radius:24px;border-color:rgba(212,175,55,.35)}
-  .login input{
+  .login input, .form-group input, .form-group textarea{
     width:100%;padding:12px 14px;border:1px solid var(--border);
-    background:#09090b;color:#f5f4f0;border-radius:12px;margin:14px 0;font:inherit;font-size:14px;
+    background:#09090b;color:#f5f4f0;border-radius:12px;margin:8px 0 14px 0;font:inherit;font-size:14px;
     outline:none;transition:border-color .18s ease, box-shadow .18s ease;
   }
-  .login input::placeholder{color:#736f66}
-  .login input:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 18px rgba(212,175,55,.10)}
+  .login input::placeholder, .form-group input::placeholder, .form-group textarea::placeholder{color:#736f66}
+  .login input:focus, .form-group input:focus, .form-group textarea:focus{border-color:rgba(212,175,55,.6);box-shadow:0 0 18px rgba(212,175,55,.10)}
   .error{color:var(--red);min-height:20px;font-size:13px;margin:10px 0 0}
 
   .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -190,6 +190,25 @@
 
       <div class="card wide">
         <div class="section-title">
+          <h2>Event Customization</h2>
+          <span class="muted">Saved locally</span>
+        </div>
+        <form id="config-form" style="margin-top: 14px;">
+          <div class="form-group">
+            <label class="muted" for="event-name-input">Event Name</label>
+            <input id="event-name-input" type="text" placeholder="e.g., Sarah's Birthday Party" />
+          </div>
+          <div class="form-group">
+            <label class="muted" for="event-desc-input">Welcome Message / About the Event</label>
+            <textarea id="event-desc-input" rows="3" placeholder="This is the console to request your favorite songs for tonight!"></textarea>
+          </div>
+          <button type="submit" class="secondary">Save Event Details</button>
+          <span id="config-saved-msg" style="margin-left: 12px; font-size: 13px; color: var(--spotify);" role="status"></span>
+        </form>
+      </div>
+
+      <div class="card wide">
+        <div class="section-title">
           <h2>Playback controls</h2>
           <span class="live">● LIVE</span>
         </div>
@@ -259,6 +278,20 @@ async function load(){
     }
   }
 }
+
+// Load saved config into admin inputs
+$('#event-name-input').value = localStorage.getItem('sqm_event_name') || '';
+$('#event-desc-input').value = localStorage.getItem('sqm_event_desc') || '';
+
+$('#config-form').addEventListener('submit', e => {
+  e.preventDefault();
+  localStorage.setItem('sqm_event_name', $('#event-name-input').value.trim());
+  localStorage.setItem('sqm_event_desc', $('#event-desc-input').value.trim());
+  const msg = $('#config-saved-msg');
+  msg.textContent = 'Saved successfully!';
+  setTimeout(() => msg.textContent = '', 3000);
+});
+
 $('#login-form').addEventListener('submit',async event=>{
   event.preventDefault();$('#login-error').textContent='';
   try{
