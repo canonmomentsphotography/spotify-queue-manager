@@ -190,7 +190,7 @@
     .btn:hover{transform:translateY(-1px);background:var(--brand-2);border-color:var(--brand-2)}
     .btn:disabled{cursor:not-allowed;background:#E5E2DC;border-color:#E5E2DC;color:#9CA3AF;box-shadow:none;transform:none}
     .btn.small{
-      padding:6px 12px;border-radius:10px;font-size:12px;font-weight:600;
+      padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;
       background:var(--forest);border:1px solid var(--forest);color:#FFFFFF;box-shadow:none;
     }
     .btn.small:hover{background:#22362B;border-color:#22362B}
@@ -198,9 +198,6 @@
       background:#FAF9F6;border:1px solid var(--border);color:var(--ink);box-shadow:none;font-weight:600;
     }
     .btn.ghost:hover{background:#F2EFE9;border-color:var(--brand);color:var(--brand-2)}
-    .btn.ghost[data-playing="true"]{
-      background:rgba(200,138,59,.14);border-color:var(--brand);color:var(--brand-2);
-    }
 
     main{flex:1}
     .content{display:grid;grid-template-columns:1fr 340px;gap:22px;padding-top:18px;padding-bottom:24px}
@@ -237,7 +234,8 @@
     .info{padding:11px 13px 6px}
     .title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:break-word;line-height:1.3}
     .meta{font-size:12px;color:var(--muted);white-space:normal;overflow-wrap:break-word;margin-top:3px}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 13px 13px;flex-wrap:wrap;margin-top:auto}
+    .row{display:flex;align-items:center;gap:6px;padding:8px 13px 13px;margin-top:auto}
+    .row .btn{width:100%;text-align:center}
 
     .panel{
       background:#FFFFFF;
@@ -368,26 +366,7 @@
     .modal-title{font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:var(--ink)}
     .modal-body{padding:20px;color:var(--muted);line-height:1.6;font-size:14px}
     .modal-body strong{color:var(--ink)}
-    .modal-close{
-      background:#FFFFFF;border:1px solid var(--border);color:var(--ink);
-      border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:12px;
-      transition:all .15s ease;
-    }
-    .modal-close:hover{background:#F2EFE9;border-color:var(--brand);color:var(--brand-2)}
     .button-group{text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center}
-
-    /* Local Device Preview Notice inside Embed Modal */
-    .local-preview-note{
-      padding:10px 18px;
-      background:#F2EFE9;
-      border-bottom:1px solid var(--border);
-      font-size:12px;
-      color:var(--forest);
-      display:flex;
-      align-items:center;
-      gap:8px;
-      font-weight:500;
-    }
 
     footer{
       margin-top:auto;padding:18px;text-align:center;color:var(--muted);font-size:12px;
@@ -522,8 +501,8 @@
           <p><strong>How it works:</strong></p>
           <ol style="padding-left: 20px;">
             <li>Pick a Season or Genre card, or search above.</li>
-            <li>Preview tracks privately on your own device without interrupting the room's music.</li>
             <li>Click "Add to queue" or tap past songs in your history to re-add them instantly.</li>
+            <li>Your track will be queued up and played soon!</li>
           </ol>
           <div class="button-group">
             <button id="tutorial-next-btn" class="btn">Got it, let's start!</button>
@@ -551,22 +530,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"><span class="icon">✓</span><span id="toast-text"></span></div>
   <canvas id="confetti" class="confetti"></canvas>
-
-  <div id="embed-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Track preview">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div class="modal-title">Local Device Preview</div>
-        <button id="embed-close" class="modal-close">Close</button>
-      </div>
-      <div class="local-preview-note">
-        <span>🎧</span>
-        <span>Plays privately on your device only — main event playback stays uninterrupted.</span>
-      </div>
-      <div class="modal-body" style="padding:0">
-        <iframe id="embed-frame" style="border:none;width:100%;height:152px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
-    </div>
-  </div>
 
   <script>
     (function hardOverrideDialogs(){
@@ -597,26 +560,6 @@
   </script>
 
   <script>
-    /* Intercept any Spotify Web Playback / Connect pause or transfer calls triggered during local preview */
-    (function isolateLocalPreviewPlayback() {
-      window.__localPreviewActive = false;
-      const origFetch = window.fetch;
-      window.fetch = function(input, init) {
-        const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-        const method = ((init && init.method) || (typeof input === 'object' && input.method) || 'GET').toUpperCase();
-        // Block any external playback pause/transfer calls while a local device preview is active
-        if (window.__localPreviewActive && method !== 'GET') {
-          if (/\/api\/(pause|stop|player\/pause|transfer)|api\.spotify\.com\/v1\/me\/player\/(pause|play)|api\.spotify\.com\/v1\/me\/player$/i.test(url)) {
-            return Promise.resolve(new Response(JSON.stringify({ ok: true, localPreviewIsolated: true }), {
-              status: 200,
-              headers: { 'Content-Type': 'application/json' }
-            }));
-          }
-        }
-        return origFetch.apply(this, arguments);
-      };
-    })();
-
     const ext=document.createElement('script');
     ext.src='script.js';
     document.head.appendChild(ext);
@@ -639,16 +582,6 @@
       const confetti=document.getElementById('confetti');
       const ctx=confetti.getContext('2d');
 
-      // Dedicated local HTML5 Audio element — plays strictly through this browser/device's speakers
-      const localAudio = new Audio();
-      localAudio.preload = 'none';
-      localAudio.crossOrigin = 'anonymous';
-      let currentPreviewBtn = null;
-
-      const modal = document.getElementById('embed-modal');
-      const embedFrame = document.getElementById('embed-frame');
-      const embedClose = document.getElementById('embed-close');
-
       const modeSeasonBtn = document.getElementById('mode-season');
       const modeGenreBtn = document.getElementById('mode-genre');
       const recChipsContainer = document.getElementById('rec-chips');
@@ -669,14 +602,14 @@
             label: '❄️ Winter Mix',
             desc: 'Acoustic, holiday & cozy winter mood hits',
             queries: [
-              'winter cozy acoustic hits',
-              'winter chill indie songs',
-              'fireside acoustic playlist',
-              'snowy evening chill pop',
-              'winter warm soul ballads',
+              'winter cozy hits',
+              'winter chill indie',
+              'acoustic winter songs',
+              'snowy evening chill',
               'december acoustic favorites',
-              'cozy coffeehouse winter mix',
-              'winter midnight piano vocals'
+              'cozy coffeehouse winter',
+              'winter soul ballads',
+              'winter piano vocals'
             ]
           },
           {
@@ -685,11 +618,11 @@
             desc: 'Fresh indie & golden-hour morning pop',
             queries: [
               'spring indie pop',
-              'sunny morning feel good hits',
+              'sunny morning hits',
               'fresh acoustic pop',
-              'golden hour indie vibes',
-              'upbeat spring drive songs',
-              'blooming indie folk pop'
+              'golden hour indie',
+              'upbeat spring songs',
+              'indie folk pop'
             ]
           },
           {
@@ -698,10 +631,10 @@
             desc: 'Upbeat beach & party anthems',
             queries: [
               'summer party hits',
-              'beach sunset throwbacks',
-              'tropical dance pop hits',
-              'windows down summer anthems',
-              'poolside chill house pop',
+              'beach sunset hits',
+              'tropical dance pop',
+              'summer anthems',
+              'poolside chill pop',
               'summer festival hits'
             ]
           },
@@ -710,12 +643,12 @@
             label: '🍂 Autumn Chill',
             desc: 'Warm indie & late-night acoustics',
             queries: [
-              'autumn indie acoustic',
+              'autumn indie',
               'october folk chill',
-              'warm sweater weather songs',
-              'crisp evening indie soul',
-              'nostalgic autumn ballads',
-              'acoustic coffeehouse autumn'
+              'sweater weather songs',
+              'evening indie soul',
+              'autumn ballads',
+              'coffeehouse acoustic'
             ]
           },
           {
@@ -726,9 +659,9 @@
               'late night drive',
               'midnight rnb vibes',
               'after hours synth pop',
-              'neon city night drive',
-              'slow jam midnight chill',
-              'dreamy nocturnal indie'
+              'city night drive',
+              'midnight chill',
+              'nocturnal indie'
             ]
           }
         ],
@@ -739,11 +672,11 @@
             desc: 'Top chart hits & sing-alongs',
             queries: [
               'pop hits',
-              '2020s pop bangers',
-              '2010s throwback pop hits',
-              'upbeat dance pop anthems',
+              '2020s pop hits',
+              '2010s throwback pop',
+              'dance pop anthems',
               'sing along party pop',
-              'viral pop chart toppers'
+              'pop chart toppers'
             ]
           },
           {
@@ -752,11 +685,11 @@
             desc: 'Rap essentials & modern beats',
             queries: [
               'hip hop rap hits',
-              'melodic rap essentials',
+              'melodic rap hits',
               '2010s hip hop classics',
               'party rap anthems',
-              'chill boom bap beats',
-              'modern hip hop bangers'
+              'chill boom bap',
+              'modern hip hop'
             ]
           },
           {
@@ -766,10 +699,10 @@
             queries: [
               'smooth rnb hits',
               '90s 2000s rnb classics',
-              'modern alt rnb soul',
-              'late night rnb grooves',
-              'neo soul chill vocals',
-              'upbeat rnb party jams'
+              'modern alt rnb',
+              'late night rnb',
+              'neo soul chill',
+              'upbeat rnb jams'
             ]
           },
           {
@@ -778,11 +711,11 @@
             desc: 'Classic & alternative guitar anthems',
             queries: [
               'alternative rock hits',
-              '2000s indie rock anthems',
-              'classic arena rock songs',
-              'upbeat pop punk hits',
-              'modern alt rock favorites',
-              'feel good guitar classics'
+              '2000s indie rock',
+              'classic rock songs',
+              'upbeat pop punk',
+              'modern alt rock',
+              'guitar classics'
             ]
           },
           {
@@ -791,11 +724,11 @@
             desc: 'Laid-back beats & relaxing tones',
             queries: [
               'chill lofi beats',
-              'instrumental study beats',
+              'study beats',
               'downtempo chillhop',
               'ambient acoustic chill',
-              'jazzy lofi instrumentals',
-              'relaxed sunset lounge'
+              'jazzy lofi',
+              'sunset lounge'
             ]
           }
         ]
@@ -897,8 +830,6 @@
 
       document.getElementById('home-link').addEventListener('click',(e)=>{
         e.preventDefault();
-        stopPreview();
-        closeEmbed();
         activeChipKey = '';
         activeCategoryItem = null;
         resultsToolbar.classList.remove('visible');
@@ -973,58 +904,9 @@
       }
 
       clearBtn.addEventListener('click', ()=>{
-        stopPreview(); closeEmbed(); localStorage.removeItem('userQueue'); localStorage.removeItem('addHistory');
+        localStorage.removeItem('userQueue'); localStorage.removeItem('addHistory');
         renderQueue(); showPopup('History cleared');
       });
-
-      /* Strictly local-device preview playback — never pauses or transfers the active room player */
-      function stopPreview(){
-        window.__localPreviewActive = false;
-        try{ localAudio.pause(); localAudio.currentTime=0; localAudio.removeAttribute('src'); }catch{}
-        if(currentPreviewBtn){
-          currentPreviewBtn.textContent='Preview';
-          currentPreviewBtn.dataset.playing='false';
-          currentPreviewBtn.setAttribute('aria-pressed','false');
-          currentPreviewBtn=null;
-        }
-      }
-      
-      function openEmbedForUri(uri){
-        const id = (uri||'').split(':')[2] || '';
-        if(!id){ showPopup('Preview not available for this track.'); return; }
-        stopPreview();
-        window.__localPreviewActive = true;
-        embedFrame.src = `https://open.spotify.com/embed/track/${encodeURIComponent(id)}?utm_source=generator&theme=0`;
-        modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
-      }
-      function closeEmbed(){
-        window.__localPreviewActive = false;
-        modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); embedFrame.src = '';
-      }
-      embedClose.addEventListener('click', closeEmbed);
-      modal.addEventListener('click', (e)=>{ if(e.target===modal) closeEmbed(); });
-
-      function togglePreview(btn, url, uri){
-        if(url){
-          if(btn === currentPreviewBtn && btn?.dataset.playing === 'true'){ stopPreview(); return; }
-          stopPreview();
-          window.__localPreviewActive = true;
-          localAudio.src = url;
-          localAudio.play().then(() => {
-            btn.textContent = 'Stop';
-            btn.dataset.playing = 'true';
-            btn.setAttribute('aria-pressed','true');
-            currentPreviewBtn = btn;
-            showPopup('Playing 30s preview on this device only');
-          }).catch(() => {
-            window.__localPreviewActive = false;
-            openEmbedForUri(uri);
-          });
-        } else {
-          openEmbedForUri(uri);
-        }
-      }
-      localAudio.addEventListener('ended', stopPreview);
 
       window.UIBridge={
         showLoading:()=>setState('loading'),
@@ -1044,7 +926,7 @@
 
           let displayList = items.slice();
 
-          // If triggered via a category button, prioritize unseen tracks and shuffle so every click delivers fresh picks
+          // Prioritize unseen tracks and shuffle when triggered via a category button
           if (activeCategoryItem) {
             const catKey = activeCategoryItem.key;
             const seenSet = seenUrisByCategory[catKey] || new Set();
@@ -1061,11 +943,7 @@
           const frag=document.createDocumentFragment();
           displayList.slice(0,8).forEach((it)=>{
             const li=document.createElement('li');li.className='card';
-            li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small ghost" data-act="preview" aria-pressed="false" title="Preview privately on this device">Preview</button><button class="btn small" data-act="queue">Add to queue</button></div>`;
-            li.querySelector('[data-act="preview"]').addEventListener('click', (e)=>{
-              e.stopPropagation();
-              togglePreview(li.querySelector('[data-act="preview"]'), it.preview, it.uri);
-            });
+            li.innerHTML=`<div class="cover">${safeImage(it.image)?`<img src="${safeImage(it.image)}" alt="Cover for ${escapeHtml(it.title)}" loading="lazy">`:''}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.subtitle)}</div></div><div class="row"><button class="btn small" data-act="queue">Add to queue</button></div>`;
             
             li.querySelector('[data-act="queue"]').addEventListener('click', async (e)=>{
               const btn = e.target;
@@ -1111,15 +989,14 @@
       new MutationObserver(()=>decideLayout()).observe(results,{childList:true,subtree:true});
 
       function triggerSearch(isCategoryRefresh){
-        stopPreview(); closeEmbed();
         const term=q.value.trim(); if(!term){showPopup('Please enter a valid search term.'); return;}
         if (!isCategoryRefresh) {
           resultsLabel.textContent = `Results for "${term}"`;
           resultsToolbar.classList.remove('visible');
         }
         setState('loading');
-        // Request a larger pool (24) so category refreshes can shuffle and surface distinct picks each click
-        document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:isCategoryRefresh ? 24 : 8}}));
+        // Use standard limit=10 so backend validation always succeeds while rotating queries provide fresh tracks
+        document.dispatchEvent(new CustomEvent('ui:search',{detail:{query:term,limit:10}}));
       }
       searchForm.addEventListener('submit',(e)=>{
         e.preventDefault();
